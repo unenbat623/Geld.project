@@ -1,11 +1,23 @@
 const { sql } = require("../config/pgDb");
 
 const upload = async (req, res) => {
-  const { userId } = req.params;
+  try {
+    const { userId } = req.params;
+    if (!req.file) {
+      return res.status(400).json({ message: "No file uploaded" });
+    }
 
-  await sql`UPDATE users SET avatar_img =${req.file.path} WHERE id=${userId}`;
+    const imageUrl = `/images/${req.file.filename}`;
+    if (userId && userId !== "undefined") {
+      await sql`UPDATE users SET avatar_img = ${imageUrl} WHERE id = ${userId}`;
+    }
 
-  res.status(201).json({ message: "success", imageUrl });
+    res.status(200).json({ message: "success", imageUrl });
+  } catch (error) {
+    console.error("Upload error:", error);
+    res.status(500).json({ message: "Failed to upload image: " + error.message });
+  }
 };
 
 module.exports = { upload };
+

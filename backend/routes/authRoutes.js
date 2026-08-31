@@ -5,8 +5,6 @@ const {
   addCategory,
   getCategory,
 } = require("../controller/authController");
-const { upload } = require("../controller/imageController");
-const { imageUpload } = require("../utils/upload");
 
 const router = Router();
 
@@ -14,6 +12,7 @@ router.route("/signup").post(signup);
 router.route("/signin").post(signin);
 router.route("/addCategory").post(addCategory);
 router.route("/getCategory").get(getCategory);
-router.route("/upload/:userId").put(imageUpload.single("image"), upload);
+router.route("/category").get(getCategory).post(addCategory);
 
 module.exports = router;
+

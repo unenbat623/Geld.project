@@ -1,9 +1,7 @@
 import axios from "axios";
 
-const BASE_API_URL = process.env.NEXT_PUBLIC_API_URL;
-
-const instanceAxios = axios.create({
-  baseURL: BASE_API_URL,
+const myAxios = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080",
 });
 
-export default instanceAxios;
+export default myAxios;

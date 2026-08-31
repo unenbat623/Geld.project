@@ -1,32 +1,81 @@
-import React from "react";
-import { getCurrencySymbol, getIcons } from "@/utils";
+import React, { useContext } from "react";
+import { getCurrencySymbol, getIcons, formatMoney, formatDate } from "@/utils";
+import { TransactionContext } from "@/context/TransactionContext";
+import { FaTrash, FaEdit } from "react-icons/fa";
+import { UserContext } from "@/context/UserProvider";
 
-const Record = ({ transaction }) => {
+const Record = ({ transaction, showActions = false }) => {
+  const { deleteTransaction, setIsEditRecordOpen, setEditingTransaction } = useContext(TransactionContext);
+  const { user } = useContext(UserContext);
+  const currency = user?.currency_type || "MNT";
+
+  const handleEdit = () => {
+    setEditingTransaction(transaction);
+    setIsEditRecordOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (window.confirm("Are you sure you want to delete this record?")) {
+      await deleteTransaction(transaction.id);
+    }
+  };
+
+  const isIncome = transaction.transaction_type === "INC";
+
   return (
-    <div className="border-b-2 py-6 flex justify-between items-center">
-      <div className="flex items-center">
-        <div className={`rounded-full bg-[#0166FF] p-4`}>
-          {/* "#0166FF" ${transaction.iconcolor} */}
-          {getIcons(transaction?.iconname, "white")}
+    <div className="flex justify-between items-center py-3 px-4 rounded-2xl hover:bg-slate-50 transition-colors group">
+      <div className="flex items-center gap-3 min-w-0">
+        <div
+          className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+          style={{ backgroundColor: transaction.category_color || (isIncome ? "#22C55E20" : "#EF444420") }}
+        >
+          <span style={{ color: transaction.category_color || (isIncome ? "#22C55E" : "#EF4444") }}>
+            {getIcons(transaction?.iconname, transaction.category_color || (isIncome ? "#22C55E" : "#EF4444"))}
+          </span>
         </div>
-        <div className="ml-3">
-          <h2 className="font-medium">{transaction?.name}</h2>
-          <h3 className="text-gray-500 text-xs">{transaction?.created_at}</h3>
+
+        <div className="min-w-0">
+          <h2 className="font-semibold text-slate-800 text-sm truncate">{transaction?.name}</h2>
+          <div className="flex items-center gap-2 mt-0.5">
+            {transaction.category_name && (
+              <span className="text-xs text-slate-400 truncate">{transaction.category_name}</span>
+            )}
+            <span className="text-xs text-slate-300 hidden sm:block">•</span>
+            <span className="text-xs text-slate-400 hidden sm:block">{formatDate(transaction?.created_at)}</span>
+          </div>
         </div>
       </div>
 
-      <h4
-        className={`${
-          transaction.transaction_type === "EXP"
-            ? "text-red-500"
-            : "text-lime-500"
-        } font-semibold`}
-      >
-        {transaction.amount}
-        {getCurrencySymbol(transaction.currency_type)}
-      </h4>
+      <div className="flex items-center gap-3 flex-shrink-0">
+        <span
+          className={`font-bold text-sm ${isIncome ? "text-green-600" : "text-red-500"}`}
+        >
+          {isIncome ? "+" : "-"}
+          {formatMoney(transaction.amount, currency)}
+        </span>
+
+        {showActions && (
+          <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+            <button
+              onClick={handleEdit}
+              className="p-1.5 text-slate-400 hover:text-[#0166FF] rounded-lg hover:bg-blue-50 transition-colors"
+              title="Edit"
+            >
+              <FaEdit size={12} />
+            </button>
+            <button
+              onClick={handleDelete}
+              className="p-1.5 text-slate-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors"
+              title="Delete"
+            >
+              <FaTrash size={12} />
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
 
 export default Record;
+

@@ -1,8 +1,8 @@
 const { Router } = require("express");
-const { updateUser } = require("../controller/userController");
+const { getUser, updateUser } = require("../controller/userController");
 
 const router = Router();
 
-router.route("/:userId").put(updateUser);
+router.route("/:userId").get(getUser).put(updateUser);
 
 module.exports = router;

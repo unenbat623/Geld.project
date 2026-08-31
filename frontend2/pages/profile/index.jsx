@@ -3,13 +3,12 @@ import ProfilePage from "@/components/profile";
 
 const Profile = () => {
   return (
-    <div>
+    <div className="min-h-screen bg-slate-100">
       <Navbar />
-      <div>
-        <ProfilePage />
-      </div>
+      <ProfilePage />
     </div>
   );
 };
 
 export default Profile;
+

@@ -1,28 +1,36 @@
 import React from "react";
+import { FaArrowUp } from "react-icons/fa";
+import { formatMoney } from "@/utils";
 
-const Income = ({ totalIncome }) => {
+const IncomeCard = ({ totalIncome = 0, currency = "MNT" }) => {
   return (
-    <div className="flex-1 ml-7 p-4 bg-white rounded-2xl">
-      <div className="flex items-center border-b-2 mb-3 pb-2 text-xs">
-        <p className="ml-1 lg:text-base">Your Income</p>
-      </div>
+    <div className="flex-1 bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
       <div>
-        {totalIncome > 0 && (
-          <span className="font-bold lg:text-4xl md:text-2xl text-xl text-green-400">
-            {totalIncome}₮{console.log(totalIncome)}
-          </span>
-        )}
-
-        {!totalIncome && <div className="skeleton h-9 w-full"></div>}
-        <p className="text-xs my-2 lg:text-base md:my-3 lg:my-4 text-slate-500">
-          Your Income Amount
-        </p>
-        <div className="flex items-center">
-          <span className="ml-1 lg:text-base text-xs">32% from last month</span>
+        <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
+          <div className="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+            <FaArrowUp size={10} />
+          </div>
+          <p className="font-semibold text-slate-800 text-sm sm:text-base">Total Income</p>
         </div>
+
+        <div className="mt-4">
+          <h3 className="font-bold text-2xl sm:text-3xl text-slate-900 tracking-tight">
+            {formatMoney(totalIncome, currency)}
+          </h3>
+          <p className="text-xs text-slate-400 mt-1">Your Total Income Amount</p>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2 mt-4 pt-3 text-xs text-slate-500">
+        <span className="inline-flex items-center text-green-600 font-medium bg-green-50 px-2 py-0.5 rounded-md">
+          <FaArrowUp size={8} className="mr-1" />
+          Income
+        </span>
+        <span>Earned this period</span>
       </div>
     </div>
   );
 };
 
-export default Income;
+export default IncomeCard;
+

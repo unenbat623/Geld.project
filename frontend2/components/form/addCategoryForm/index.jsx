@@ -1,58 +1,144 @@
-import React, { useContext } from "react";
-
-import { DashArrow } from "@/components/icon";
+import React, { useContext, useState } from "react";
+import { TransactionContext } from "@/context/TransactionContext";
+import { availableIcons, availableColors, getIcons } from "@/utils";
+import { FaTimes, FaCheckCircle } from "react-icons/fa";
+import { toast } from "react-toastify";
 
 const CategoryForm = ({ open, closeForm }) => {
-  return (
-    <dialog className="modal" open={open}>
-      <div className="modal-box flex flex-col max-w-lg shadow-2xl">
-        <div className="flex justify-between border-b-2 pb-3">
-          <h1 className="font-semibold">Add Category</h1>
-          <button onClick={closeForm}>X</button>
-        </div>
-        <div className="flex items-center my-5">
-          <details className="dropdown">
-            <summary className="m-1 btn">
-              <div className="flex items-center gap-7">
-                <span> {showIcon ? showIcon : icons[0].icon} </span>
-                <DashArrow size={15} />
-              </div>
-            </summary>
-            <ul className="p-2 shadow menu dropdown-content z-[1] bg-base-100 rounded-box w-96">
-              <div>
-                <div className="grid grid-cols-6 w-full gap-4 border-b-2 pb-2 cursor-pointer">
-                  {icons.map((el) => {
-                    return <button>{el.icon}</button>;
-                  })}
-                </div>
+  const { addCategory } = useContext(TransactionContext);
+  const [name, setName] = useState("");
+  const [selectedIcon, setSelectedIcon] = useState("home");
+  const [selectedColor, setSelectedColor] = useState("#0166FF");
+  const [loading, setLoading] = useState(false);
 
-                <ul className="flex justify-center py-6 gap-4 ">
-                  {colors.map((color) => {
-                    return (
-                      <button
-                        className={`w-9 h-9 rounded-full ${color}`}
-                      ></button>
-                    );
-                  })}
-                </ul>
-              </div>
-            </ul>
-          </details>
-          <div className="py-3 px-3 ml-4 bg-base-200 rounded-lg hover:border-purple-500 hover:border-2 w-full ">
-            <input
-              name="name"
-              type="text"
-              placeholder="Name"
-              className="bg-base-200 w-full "
-            />
-          </div>
-        </div>
-        <form className="modal-backdrop">
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!name.trim()) {
+      toast.error("Please enter a category name");
+      return;
+    }
+    setLoading(true);
+    try {
+      await addCategory({
+        name: name.trim(),
+        iconname: selectedIcon,
+        category_color: selectedColor,
+      });
+      toast.success("Category added!");
+      closeForm();
+    } catch (err) {
+      toast.error("Failed to add category. Try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const iconList = (availableIcons || []).map((i) => (typeof i === "string" ? { id: i, icon: getIcons(i, "#64748B") } : i));
+
+  const colorList = availableColors || [
+    "#0166FF", "#22C55E", "#EF4444", "#F97316", "#8B5CF6",
+    "#EC4899", "#14B8A6", "#F59E0B", "#64748B", "#1E293B",
+  ];
+
+  return (
+    <dialog className="modal modal-open" open={open}>
+      <div className="modal-backdrop bg-black/30 backdrop-blur-sm" onClick={closeForm}></div>
+      <div className="modal-box max-w-md shadow-2xl rounded-3xl p-0 overflow-hidden relative z-10">
+        {/* Header */}
+        <div className="flex justify-between items-center px-6 py-5 border-b border-slate-100">
+          <h2 className="font-bold text-slate-800 text-lg">Add Category</h2>
           <button
             onClick={closeForm}
-            className="btn bg-[#16A34A] modal-backdrop w-full font-normal my-4 text-white rounded-full"
+            className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
           >
-            Add
+            <FaTimes size={14} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="px-6 py-5 space-y-5">
+          {/* Preview */}
+          <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl">
+            <div
+              className="w-12 h-12 rounded-xl flex items-center justify-center text-white text-xl"
+              style={{ backgroundColor: selectedColor }}
+            >
+              {getIcons(selectedIcon, "white")}
+            </div>
+            <div>
+              <p className="font-semibold text-slate-800">{name || "Category Name"}</p>
+              <p className="text-xs text-slate-400 capitalize">{selectedIcon}</p>
+            </div>
+          </div>
+
+          {/* Name */}
+          <div>
+            <label className="text-xs font-semibold text-slate-600 block mb-1.5">Category Name</label>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="input input-bordered w-full bg-[#F9FAFB] border-slate-200 focus:outline-none focus:border-[#0166FF]"
+              placeholder="e.g. Food, Transport..."
+            />
+          </div>
+
+          {/* Icon Picker */}
+          <div>
+            <label className="text-xs font-semibold text-slate-600 block mb-2">Choose Icon</label>
+            <div className="grid grid-cols-8 gap-2">
+              {iconList.map((iconObj) => (
+                <button
+                  key={iconObj.id}
+                  type="button"
+                  onClick={() => setSelectedIcon(iconObj.id)}
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center text-sm transition-all ${
+                    selectedIcon === iconObj.id
+                      ? "ring-2 ring-[#0166FF] scale-110"
+                      : "bg-slate-100 hover:bg-slate-200"
+                  }`}
+                  style={selectedIcon === iconObj.id ? { backgroundColor: selectedColor + "30" } : {}}
+                  title={iconObj.name || iconObj.id}
+                >
+                  {getIcons(iconObj.id, selectedIcon === iconObj.id ? selectedColor : "#64748B")}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Color Picker */}
+          <div>
+            <label className="text-xs font-semibold text-slate-600 block mb-2">Choose Color</label>
+            <div className="flex flex-wrap gap-2">
+              {colorList.map((color) => (
+                <button
+                  key={color}
+                  type="button"
+                  onClick={() => setSelectedColor(color)}
+                  className={`w-8 h-8 rounded-full transition-all ${
+                    selectedColor === color ? "ring-2 ring-offset-2 ring-slate-400 scale-110" : ""
+                  }`}
+                  style={{ backgroundColor: color }}
+                  title={color}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Submit */}
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn w-full rounded-full bg-[#0166FF] hover:bg-blue-700 border-none text-white font-semibold text-sm shadow-sm"
+          >
+            {loading ? (
+              <span className="loading loading-spinner loading-sm"></span>
+            ) : (
+              <>
+                <FaCheckCircle size={14} />
+                Add Category
+              </>
+            )}
           </button>
         </form>
       </div>
@@ -61,3 +147,4 @@ const CategoryForm = ({ open, closeForm }) => {
 };
 
 export default CategoryForm;
+

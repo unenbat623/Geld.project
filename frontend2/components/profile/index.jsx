@@ -1,184 +1,283 @@
+import React, { useContext, useState, useEffect, useRef } from "react";
 import { useRouter } from "next/router";
+import { UserContext } from "@/context/UserProvider";
+import { TransactionContext } from "@/context/TransactionContext";
+import { FaUser, FaEnvelope, FaMoneyBillWave, FaCamera, FaArrowLeft, FaCoins } from "react-icons/fa";
+import { formatMoney, getCurrencySymbol } from "@/utils";
+import myAxios from "@/utils/axios";
+import { toast } from "react-toastify";
 
 const ProfilePage = () => {
   const router = useRouter();
-  const handlerDashboard = () => {
-    router.push("/");
+  const { user, updateUserProfile } = useContext(UserContext);
+  const { totals } = useContext(TransactionContext);
+
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    currency_type: "MNT",
+    balance: 0,
+    bio: "",
+  });
+
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        name: user.name || "",
+        email: user.email || "",
+        currency_type: user.currency_type || "MNT",
+        balance: user.balance || 0,
+        bio: user.bio || "",
+      });
+    }
+  }, [user]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    await updateUserProfile({
+      name: formData.name,
+      currency_type: formData.currency_type,
+      balance: parseFloat(formData.balance) || 0,
+      bio: formData.bio,
+    });
+    setSaving(false);
+  };
+
+  const handleAvatarClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !user?.id) return;
+
+    const data = new FormData();
+    data.append("image", file);
+
+    try {
+      setUploading(true);
+      const res = await myAxios.post(`/api/image/upload/${user.id}`, data, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+
+      if (res.data?.imageUrl) {
+        await updateUserProfile({ avatar_img: res.data.imageUrl });
+        toast.success("Зураг амжилттай солигдлоо!");
+      }
+    } catch (error) {
+      console.error("Avatar upload error:", error);
+      toast.error("Зураг хуулахад алдаа гарлаа.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  if (!user) {
+    return null;
+  }
+
   return (
-    <div className="bg-gray-200 py-2 w-full">
-      <div className="ml-20 py-5 mr-20">
-        <div className="pt-5 pb-5">
-          <p>OVERVIEW</p>
-          <h1 className=" text-3xl text-[#0166FF]">User Profile</h1>
+    <div className="min-h-screen bg-slate-100 py-8 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Settings</span>
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">User Profile</h1>
+          </div>
+          <button
+            onClick={() => router.push("/")}
+            className="btn btn-ghost btn-sm sm:btn-md gap-2 text-slate-600 hover:text-slate-900"
+          >
+            <FaArrowLeft size={14} />
+            <span>Dashboard</span>
+          </button>
         </div>
-        <div className="flex w-[2900px]">
-          <div className="flex justify-center pl-[30px] pr-[20px] w-96 items-center rounded-2xl bg-[#F6F6F7]">
-            <div className="flex flex-col items-start gap-2">
-              <div className="avatar ml-16">
-                <div className="w-24 items-center ml-12 rounded-full">
-                  <img src="dark.png" />
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Left Column: User Card & Stats */}
+          <div className="flex flex-col gap-6">
+            <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 flex flex-col items-center text-center">
+              <div className="relative mb-4">
+                <div className="w-24 h-24 rounded-full bg-blue-100 flex items-center justify-center text-[#0166FF] font-bold text-3xl overflow-hidden border-4 border-white shadow-md">
+                  {user.avatar_img ? (
+                    <img src={user.avatar_img} alt={user.name} className="w-full h-full object-cover" />
+                  ) : (
+                    user.name?.charAt(0)?.toUpperCase() || "U"
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleAvatarClick}
+                  disabled={uploading}
+                  className="absolute bottom-0 right-0 p-2 bg-[#0166FF] text-white rounded-full shadow-lg hover:bg-blue-700 transition-colors"
+                  title="Change avatar"
+                >
+                  <FaCamera size={14} />
+                </button>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileChange}
+                  accept="image/*"
+                  className="hidden"
+                />
+              </div>
+
+              <h2 className="text-xl font-bold text-slate-800">{user.name}</h2>
+              <p className="text-slate-500 text-sm mb-4">{user.email}</p>
+
+              {user.bio && (
+                <p className="text-xs text-slate-600 italic bg-slate-50 p-3 rounded-xl w-full text-left mb-4">
+                  "{user.bio}"
+                </p>
+              )}
+
+              <div className="w-full border-t border-slate-100 pt-4 flex flex-col gap-2 text-left">
+                <div className="flex justify-between text-sm">
+                  <span className="text-slate-500">Base Currency:</span>
+                  <span className="font-semibold text-slate-800">
+                    {user.currency_type || "MNT"} ({getCurrencySymbol(user.currency_type)})
+                  </span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-slate-500">Member Since:</span>
+                  <span className="font-semibold text-slate-800">
+                    {user.created_at ? new Date(user.created_at).toLocaleDateString() : "Recent"}
+                  </span>
                 </div>
               </div>
-              <div className="pt-2 items-center flex-col justify-center text-3xl pb-1">
-                <p className="flex justify-center ml-16">B.Sierra Brooks</p>
-                <h1 className="text-lg flex justify-center ml-16 text-[#0166FF]">
-                  Full stack developer
-                </h1>
+            </div>
+
+            {/* Quick Stats Widget */}
+            <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80">
+              <h3 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <FaCoins className="text-[#0166FF]" />
+                <span>Financial Overview</span>
+              </h3>
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
+                  <span className="text-slate-600">Total Income</span>
+                  <span className="font-bold text-green-600">
+                    +{formatMoney(totals.totalIncome, user.currency_type)}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
+                  <span className="text-slate-600">Total Expense</span>
+                  <span className="font-bold text-red-600">
+                    -{formatMoney(totals.totalExpense, user.currency_type)}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center p-3 bg-blue-50/60 rounded-xl">
+                  <span className="text-slate-700 font-medium">Net Balance</span>
+                  <span className="font-bold text-[#0166FF]">
+                    {formatMoney(totals.netBalance, user.currency_type)}
+                  </span>
+                </div>
               </div>
-              <div className="flex-col items-center justify-center ml-20 ">
-                <ul className="menu menu-horizontal bg-base-200 rounded-box">
-                  <li>
-                    <a>
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-5 w-5"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-                        />
-                      </svg>
-                    </a>
-                  </li>
-                  <li>
-                    <a>
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-5 w-5"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                        />
-                      </svg>
-                    </a>
-                  </li>
-                  <li>
-                    <a>
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-5 w-5"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                        />
-                      </svg>
-                    </a>
-                  </li>
-                </ul>
-              </div>
-              <div className="">
-                <p className=" text-2xl my-3 text-[#0166FF]">Desciption</p>
-                Lorem ipsum dolor sit amet consectetur adipisicing elit. Odio
-                eaque, quidem, obcaecati quod dolorum sint alias, possimus illum
-                assumenda eligendi cumque?
-              </div>
-              <button
-                className="gap-5 mt-5 ml-20 rounded-md bg-[#0166FF] text-[#ffffff] py-3 px-4"
-                onClick={handlerDashboard}
-              >
-                Back To Home
-              </button>
             </div>
           </div>
-          <div className="flex ml-20 w-[700px] pt-[29px] pb-[26px] pl-[30px] pr-[35px] items-center rounded-2xl bg-[#F6F6F7]">
-            <div className="flex flex-col items-start gap-4">
-              <div className=" border-b-2 w-full">
-                <h1 className=" text-lg my-2 text-[#0166FF]">
-                  Account Details
-                </h1>
-              </div>
-              <div className="w-[589px] h-[39px] flex gap-5 flex-shrink-0">
-                <div className="mt-2">
-                  <p className="pl-2">First Name</p>
-                  <input
-                    placeholder="Your Name"
-                    className=" py-4 pl-4 pr-5 gap-3 w-[300px] h-[38px] flex items-center border rounded-md"
-                  ></input>
+
+          {/* Right Column: Edit Profile Form */}
+          <div className="lg:col-span-2 bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+            <h2 className="text-xl font-bold text-slate-800 mb-6 pb-3 border-b border-slate-100">
+              Account Details
+            </h2>
+
+            <form onSubmit={handleSave} className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="label text-xs font-semibold text-slate-600 pb-1">Full Name</label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      name="name"
+                      required
+                      value={formData.name}
+                      onChange={handleChange}
+                      className="input input-bordered w-full bg-[#F9FAFB] border-slate-200 focus:outline-none focus:border-[#0166FF]"
+                      placeholder="John Doe"
+                    />
+                  </div>
                 </div>
-                <div className="mt-2">
-                  <p className="pl-2">Last Name</p>
+
+                <div>
+                  <label className="label text-xs font-semibold text-slate-600 pb-1">Email Address</label>
                   <input
-                    placeholder="Your Last Name"
-                    className=" py-4 pl-4 pr-5 gap-3 w-[300px] h-[38px] flex items-center border rounded-md"
-                  ></input>
-                </div>
-              </div>
-              <div className="flex my-2">
-                <div className="mr-5 mt-4">
-                  <p className="pl-2">Email</p>
-                  <input
-                    placeholder="Your Email"
-                    className=" py-4 pl-4 pr-5 gap-3 w-[300px] h-[38px] flex items-center border rounded-md"
-                  ></input>
-                </div>
-                <div className="mt-4">
-                  <p className="pl-2">Password</p>
-                  <input
-                    placeholder="Your Password"
-                    className=" py-4 pl-4 pr-5 gap-3 w-[300px] h-[38px] flex items-center border rounded-md"
-                  ></input>
+                    type="email"
+                    name="email"
+                    disabled
+                    value={formData.email}
+                    className="input input-bordered w-full bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed"
+                  />
                 </div>
               </div>
-              <div className="mr-1">
-                <p className="pl-2 py-1">Address</p>
-                <input
-                  placeholder="Your Address"
-                  className=" py-1 pl-4 pr-5 gap-3 w-[621px] h-[38px] flex items-center border rounded-md"
-                ></input>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="label text-xs font-semibold text-slate-600 pb-1">Base Currency</label>
+                  <select
+                    name="currency_type"
+                    value={formData.currency_type}
+                    onChange={handleChange}
+                    className="select select-bordered w-full bg-[#F9FAFB] border-slate-200 focus:outline-none focus:border-[#0166FF]"
+                  >
+                    <option value="MNT">MNT - Mongolian Tugrik (₮)</option>
+                    <option value="USD">USD - US Dollar ($)</option>
+                    <option value="EUR">EUR - Euro (€)</option>
+                    <option value="CNY">CNY - Chinese Yuan (¥)</option>
+                    <option value="JPY">JPY - Japanese Yen (¥)</option>
+                    <option value="GBP">GBP - British Pound (£)</option>
+                    <option value="KRW">KRW - Korean Won (₩)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="label text-xs font-semibold text-slate-600 pb-1">Starting Balance</label>
+                  <input
+                    type="number"
+                    name="balance"
+                    step="any"
+                    value={formData.balance}
+                    onChange={handleChange}
+                    className="input input-bordered w-full bg-[#F9FAFB] border-slate-200 focus:outline-none focus:border-[#0166FF]"
+                    placeholder="0.00"
+                  />
+                </div>
               </div>
-              <div className="flex">
-                <div className="mr-5 mt-4">
-                  <p className="pl-2">City</p>
-                  <input
-                    placeholder="City"
-                    className=" py-4 pl-4 pr-5 gap-3 w-[200px] h-[38px] flex items-center border rounded-md"
-                  ></input>
-                </div>
-                <div className="mr-5 mt-4">
-                  <p className="pl-2">State</p>
-                  <input
-                    placeholder="Choose State"
-                    className=" py-4 pl-4 pr-5 gap-3 w-[190px] h-[38px] flex items-center border rounded-md"
-                  ></input>
-                </div>
-                <div className="mr-5 mt-4">
-                  <p className="pl-2">Zip</p>
-                  <input
-                    placeholder="Zip"
-                    className=" py-4 pl-4 pr-5 gap-3 w-[190px] h-[38px] flex items-center border rounded-md"
-                  ></input>
-                </div>
-              </div>
-              <div className=" h-[140px] gap-5">
+
+              <div>
+                <label className="label text-xs font-semibold text-slate-600 pb-1">Bio / Note</label>
                 <textarea
-                  placeholder="Write a message"
-                  className="py-4 pl-4 pr-5 gap-3 w-[621px] h-[134px] flex items-start border rounded-md"
+                  name="bio"
+                  rows="4"
+                  value={formData.bio}
+                  onChange={handleChange}
+                  placeholder="Tell something about yourself or financial goals..."
+                  className="textarea textarea-bordered w-full bg-[#F9FAFB] border-slate-200 focus:outline-none focus:border-[#0166FF]"
                 ></textarea>
               </div>
-              <div className=" py-3 px-4">
-                <button className=" inline-flex flex-col justify-center items-center rounded-md bg-[#0166FF] text-[#ffffff] py-3 px-4">
-                  Update Account
+
+              <div className="pt-2 flex justify-end">
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="btn bg-[#0166FF] hover:bg-blue-700 border-none text-white px-8 rounded-full font-medium shadow-sm transition-all"
+                >
+                  {saving ? <span className="loading loading-spinner loading-sm"></span> : "Save Changes"}
                 </button>
               </div>
-            </div>
+            </form>
           </div>
         </div>
       </div>
@@ -187,3 +286,4 @@ const ProfilePage = () => {
 };
 
 export default ProfilePage;
+

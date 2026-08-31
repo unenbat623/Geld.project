@@ -1,18 +1,15 @@
-import { Inter } from "next/font/google";
 import { useContext, useEffect } from "react";
 import { useRouter } from "next/router";
-import { FaBeer, FaHome } from "react-icons/fa";
 import Navbar from "@/components/navbar";
 import Cards from "@/components/cards";
+import FinancialInsights from "@/components/insights/FinancialInsights";
 import Expense from "@/components/expense";
 import LastExpensed from "@/components/last_expense";
 import { UserContext } from "@/context/UserProvider";
 
-const inter = Inter({ subsets: ["latin"] });
-
 export default function Home() {
   const router = useRouter();
-  const { user, logout } = useContext(UserContext);
+  const { user } = useContext(UserContext);
 
   useEffect(() => {
     if (!user) {
@@ -21,23 +18,24 @@ export default function Home() {
   }, [user]);
 
   if (!user) {
-    return null;
+    return (
+      <div className="min-h-screen bg-slate-100 flex items-center justify-center">
+        <span className="loading loading-spinner loading-lg text-[#0166FF]"></span>
+      </div>
+    );
   }
 
-  const getIcons = (name, color) => {
-    const icons = {
-      beer: <FaBeer size={90} color={color} />,
-      home: <FaHome size={90} color={color} />,
-    };
-    return icons[name];
-  };
-
   return (
-    <div className="w-full bg-gray-200">
+    <div className="min-h-screen bg-slate-100">
       <Navbar />
-      <Cards />
-      <Expense />
-      <LastExpensed />
+      <main className="pb-10">
+        <Cards />
+        <FinancialInsights />
+        <Expense />
+        <LastExpensed />
+      </main>
     </div>
   );
 }
+
+
