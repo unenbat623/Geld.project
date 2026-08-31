@@ -1,5 +1,6 @@
 import React from "react";
-import { FaWallet, FaWifi, FaArrowUp, FaArrowDown, FaCheck } from "react-icons/fa";
+import { FaWifi, FaArrowUp, FaArrowDown, FaCheck } from "react-icons/fa";
+import { GeldIcon } from "@/components/common/GeldLogo";
 
 export const AuthHero = ({ title, subtitle }) => {
   return (
@@ -23,14 +24,13 @@ export const AuthHero = ({ title, subtitle }) => {
           
           {/* Top row */}
           <div className="flex justify-between items-center mb-6">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
-                <FaWallet size={16} />
-              </div>
+            <div className="flex items-center gap-2.5">
+              <GeldIcon size={28} />
               <span className="font-extrabold text-lg tracking-wider">Geld</span>
             </div>
             <FaWifi className="rotate-90 text-white/70" size={20} />
           </div>
+
 
           {/* Chip */}
           <div className="w-11 h-8 rounded-lg bg-gradient-to-r from-amber-300 to-amber-400 border border-amber-200/60 shadow-inner mb-6 flex items-center justify-center">

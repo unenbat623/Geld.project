@@ -2,7 +2,8 @@ import React, { useContext, useState } from "react";
 import { useRouter } from "next/router";
 import { UserContext } from "@/context/UserProvider";
 import { TransactionContext } from "@/context/TransactionContext";
-import { FaWallet, FaPlus, FaBars, FaTimes, FaUser, FaSignOutAlt, FaTachometerAlt, FaList } from "react-icons/fa";
+import { FaPlus, FaBars, FaTimes, FaUser, FaSignOutAlt, FaTachometerAlt, FaList } from "react-icons/fa";
+import { GeldLogo } from "@/components/common/GeldLogo";
 import RecordForm from "@/components/form/addRecordForm";
 import CategoryForm from "@/components/form/addCategoryForm";
 
@@ -21,15 +22,8 @@ const Navbar = () => {
           <div className="flex justify-between items-center h-16">
             {/* Left: Logo & Nav Links */}
             <div className="flex items-center gap-8">
-              <button
-                onClick={() => router.push("/")}
-                className="flex items-center gap-2.5 text-left focus:outline-none"
-              >
-                <div className="w-9 h-9 rounded-xl bg-[#0166FF] flex items-center justify-center text-white shadow-sm">
-                  <FaWallet size={18} />
-                </div>
-                <span className="font-bold text-xl tracking-tight text-slate-800">Geld</span>
-              </button>
+              <GeldLogo size="md" onClick={() => router.push("/")} />
+
 
               <nav className="hidden md:flex items-center gap-2">
                 <button

@@ -1,6 +1,7 @@
 import React, { useContext } from "react";
 import { StepContext } from "@/context/stepContext";
-import { FaCheck, FaWallet } from "react-icons/fa";
+import { FaCheck } from "react-icons/fa";
+import { GeldLogo } from "@/components/common/GeldLogo";
 
 const Finish = () => {
   const { goToDashboard } = useContext(StepContext);
@@ -9,12 +10,10 @@ const Finish = () => {
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8">
       <div className="w-full max-w-lg bg-white rounded-3xl p-8 shadow-sm border border-slate-100 flex flex-col items-center text-center">
         {/* Logo */}
-        <div className="flex items-center gap-2 mb-6">
-          <div className="w-8 h-8 rounded-lg bg-[#0166FF] flex items-center justify-center text-white">
-            <FaWallet size={16} />
-          </div>
-          <span className="font-bold text-xl text-slate-800">Geld</span>
+        <div className="mb-6">
+          <GeldLogo size="md" />
         </div>
+
 
         {/* Stepper */}
         <ul className="steps w-full max-w-xs mb-8 text-xs font-medium">

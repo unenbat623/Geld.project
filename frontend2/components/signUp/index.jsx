@@ -1,7 +1,8 @@
 import React, { useContext, useState } from "react";
 import { useRouter } from "next/router";
 import { UserContext } from "../../context/UserProvider";
-import { FaWallet, FaUser, FaEnvelope, FaLock, FaEye, FaEyeSlash, FaArrowRight } from "react-icons/fa";
+import { FaUser, FaEnvelope, FaLock, FaEye, FaEyeSlash, FaArrowRight } from "react-icons/fa";
+import { GeldLogo } from "@/components/common/GeldLogo";
 import AuthHero from "../auth/AuthHero";
 
 const SignUp = () => {
@@ -21,12 +22,10 @@ const SignUp = () => {
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-12 sm:px-12 lg:px-16 xl:px-24 bg-white">
         <div className="w-full max-w-md flex flex-col items-center">
           {/* Logo */}
-          <div className="flex items-center gap-3 mb-8 cursor-pointer" onClick={() => router.push("/")}>
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#0166FF] to-blue-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
-              <FaWallet size={20} />
-            </div>
-            <span className="font-extrabold text-2xl tracking-tight text-slate-800">Geld</span>
+          <div className="mb-8">
+            <GeldLogo size="lg" onClick={() => router.push("/")} />
           </div>
+
 
           <div className="text-center mb-8">
             <h1 className="font-bold text-2xl sm:text-3xl text-slate-900 tracking-tight">Create your account</h1>
