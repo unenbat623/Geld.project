@@ -1,0 +1,10 @@
+{
+  "name": "geld-project",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "cd frontend2 && npm run dev",
+    "build": "cd frontend2 && npm install && npm run build",
+    "start": "cd frontend2 && npm start"
+  }
+}
