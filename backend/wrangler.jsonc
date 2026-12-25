@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "geld-api",
+  "account_id": "443e287f504a7a5e3157e2e63a6e98c3",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "d1_databases": [{ "binding": "DB", "database_name": "geld", "database_id": "0d37a3d8-a70c-4145-8b2c-1958c8767663" }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "geld-media" }],
+  // Sign-in and sign-up attempts per IP address per minute.
+  "ratelimits": [{ "name": "AUTH_LIMIT", "namespace_id": "2001", "simple": { "limit": 10, "period": 60 } }],
+  "vars": { "FRONTEND_ORIGIN": "https://geld.batbaatarunenbat20.workers.dev" },
+  "observability": { "enabled": true }
+}

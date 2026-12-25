@@ -83,6 +83,9 @@ const SignUp = () => {
                   placeholder="••••••••"
                   name="password"
                   required
+                  minLength={8}
+                  maxLength={128}
+                  autoComplete="new-password"
                   onChange={(e) => changeFormUserData("password", e.target.value)}
                   className="input input-bordered bg-slate-50/80 hover:bg-white focus:bg-white border-slate-200 w-full pl-10 pr-10 text-sm rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-[#0166FF]/20 focus:border-[#0166FF]"
                   value={formUserData.password || ""}

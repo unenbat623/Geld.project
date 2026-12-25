@@ -4,10 +4,11 @@ import { UserContext } from "@/context/UserProvider";
 import { formatMoney, getIcons, getCurrencySymbol } from "@/utils";
 import { FaTimes, FaCheckCircle, FaPlus, FaTags } from "react-icons/fa";
 import { toast } from "react-toastify";
+import moment from "moment";
 import myAxios from "@/utils/axios";
 
 const RecordForm = ({ open, closeForm, initialData = null }) => {
-  const { transactionData, changeTransactionData, addTransaction, updateTransaction, categories } =
+  const { transactionData, setTransactionData, resetTransactionForm, addTransaction, updateTransaction, categories, changeTransactionData } =
     useContext(TransactionContext);
   const { user } = useContext(UserContext);
   const [loading, setLoading] = useState(false);
@@ -28,9 +29,12 @@ const RecordForm = ({ open, closeForm, initialData = null }) => {
 
   useEffect(() => {
     if (initialData) {
-      Object.keys(initialData).forEach((key) => {
-        changeTransactionData(key, initialData[key]);
+      setTransactionData({
+        ...initialData,
+        created_at: moment(initialData.created_at).format("YYYY-MM-DDTHH:mm"),
       });
+    } else {
+      resetTransactionForm();
     }
   }, [initialData]);
 
@@ -59,20 +63,10 @@ const RecordForm = ({ open, closeForm, initialData = null }) => {
     }
 
     setLoading(true);
-    try {
-      if (isEditMode) {
-        await updateTransaction(initialData.id);
-        toast.success("Record updated!");
-      } else {
-        await addTransaction();
-        toast.success("Record added!");
-      }
-      closeForm();
-    } catch (err) {
-      toast.error("Failed to save record. Try again.");
-    } finally {
-      setLoading(false);
-    }
+    // Both report the result themselves; the form stays open if saving failed.
+    const saved = isEditMode ? await updateTransaction(initialData.id) : await addTransaction();
+    setLoading(false);
+    if (saved) closeForm();
   };
 
   return (
@@ -177,6 +171,7 @@ const RecordForm = ({ open, closeForm, initialData = null }) => {
                 type="text"
                 name="name"
                 required
+                maxLength={100}
                 value={transactionData.name}
                 onChange={(e) => changeTransactionData("name", e.target.value)}
                 className="input input-bordered w-full bg-[#F9FAFB] border-slate-200 focus:outline-none focus:border-[#0166FF]"

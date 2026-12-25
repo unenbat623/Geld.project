@@ -4,7 +4,7 @@ import { UserContext } from "@/context/UserProvider";
 import { TransactionContext } from "@/context/TransactionContext";
 import { FaUser, FaEnvelope, FaMoneyBillWave, FaCamera, FaArrowLeft, FaCoins } from "react-icons/fa";
 import { formatMoney, getCurrencySymbol } from "@/utils";
-import myAxios from "@/utils/axios";
+import myAxios, { imageUrl } from "@/utils/axios";
 import { toast } from "react-toastify";
 
 const ProfilePage = () => {
@@ -72,11 +72,10 @@ const ProfilePage = () => {
 
       if (res.data?.imageUrl) {
         await updateUserProfile({ avatar_img: res.data.imageUrl });
-        toast.success("Зураг амжилттай солигдлоо!");
       }
     } catch (error) {
       console.error("Avatar upload error:", error);
-      toast.error("Зураг хуулахад алдаа гарлаа.");
+      toast.error(error.response?.data?.message || "Зураг хуулахад алдаа гарлаа.");
     } finally {
       setUploading(false);
     }
@@ -111,7 +110,7 @@ const ProfilePage = () => {
               <div className="relative mb-4">
                 <div className="w-24 h-24 rounded-full bg-blue-100 flex items-center justify-center text-[#0166FF] font-bold text-3xl overflow-hidden border-4 border-white shadow-md">
                   {user.avatar_img ? (
-                    <img src={user.avatar_img} alt={user.name} className="w-full h-full object-cover" />
+                    <img src={imageUrl(user.avatar_img)} alt={user.name} className="w-full h-full object-cover" />
                   ) : (
                     user.name?.charAt(0)?.toUpperCase() || "U"
                   )}
@@ -129,7 +128,7 @@ const ProfilePage = () => {
                   type="file"
                   ref={fileInputRef}
                   onChange={handleFileChange}
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/gif,image/webp"
                   className="hidden"
                 />
               </div>

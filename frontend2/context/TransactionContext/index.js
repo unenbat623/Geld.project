@@ -6,6 +6,9 @@ import moment from "moment";
 
 export const TransactionContext = createContext(null);
 
+// The date input holds local time without a zone; the API stores UTC.
+const toISO = (localTime) => new Date(localTime || Date.now()).toISOString();
+
 const initialForm = {
   name: "",
   amount: "",
@@ -138,14 +141,14 @@ const TransactionProvider = ({ children }) => {
   const addTransaction = async (overrideData = null) => {
     if (!user?.id) {
       toast.error("Та эхлээд нэвтэрнэ үү.");
-      return;
+      return false;
     }
 
     const payload = overrideData || transactionData;
 
     if (!payload.name || !payload.amount) {
       toast.error("Нэр болон дүнгээ заавал оруулна уу.");
-      return;
+      return false;
     }
 
     try {
@@ -154,29 +157,41 @@ const TransactionProvider = ({ children }) => {
         user_id: user.id,
         category_id: payload.category_id || (categories[0] ? categories[0].id : null),
         amount: Number(payload.amount),
-        created_at: payload.created_at || new Date().toISOString(),
+        created_at: toISO(payload.created_at),
       });
 
       toast.success("Гүйлгээг амжилттай нэмлээ!");
       resetTransactionForm();
       setIsAddRecordOpen(false);
       setReFetch((prev) => !prev);
+      return true;
     } catch (error) {
       console.error("Add transaction error:", error);
       toast.error("Гүйлгээ нэмэхэд алдаа гарлаа: " + (error.response?.data?.message || error.message));
+      return false;
     }
   };
 
-  const updateTransaction = async (id, updateData) => {
+  const updateTransaction = async (id, updateData = transactionData) => {
     try {
-      await myAxios.put(`/transactions/${id}`, updateData);
+      const { name, amount, transaction_type, description, category_id, created_at } = updateData;
+      await myAxios.put(`/transactions/${id}`, {
+        name,
+        amount: Number(amount),
+        transaction_type,
+        description,
+        category_id,
+        created_at: toISO(created_at),
+      });
       toast.success("Гүйлгээг амжилттай шинэчиллээ!");
       setIsEditRecordOpen(false);
       setEditingTransaction(null);
       setReFetch((prev) => !prev);
+      return true;
     } catch (error) {
       console.error("Update transaction error:", error);
       toast.error("Гүйлгээ шинэчлэхэд алдаа гарлаа.");
+      return false;
     }
   };
 

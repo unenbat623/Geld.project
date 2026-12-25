@@ -1,5 +1,4 @@
-import { useContext, useEffect } from "react";
-import { useRouter } from "next/router";
+import { useContext } from "react";
 import Navbar from "@/components/navbar";
 import Cards from "@/components/cards";
 import FinancialInsights from "@/components/insights/FinancialInsights";
@@ -8,14 +7,7 @@ import LastExpensed from "@/components/last_expense";
 import { UserContext } from "@/context/UserProvider";
 
 export default function Home() {
-  const router = useRouter();
   const { user } = useContext(UserContext);
-
-  useEffect(() => {
-    if (!user) {
-      router.push("/login");
-    }
-  }, [user]);
 
   if (!user) {
     return (

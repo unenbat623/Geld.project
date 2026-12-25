@@ -1,4 +1,4 @@
-import React, { useContext, useState, useMemo } from "react";
+import React, { useContext, useState, useMemo, useEffect } from "react";
 import { TransactionContext } from "@/context/TransactionContext";
 import { UserContext } from "@/context/UserProvider";
 import Record from "@/components/record";
@@ -15,6 +15,12 @@ const RecordInfo = () => {
   const [datePreset, setDatePreset] = useState("all");
 
   const currency = user?.currency_type || "MNT";
+
+  // The dashboard shares this list, so leave it unfiltered.
+  useEffect(
+    () => () => setFilters((prev) => ({ ...prev, type: "ALL", categoryId: "all", search: "" })),
+    []
+  );
 
   const handleFilterChange = (key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -73,19 +79,23 @@ const RecordInfo = () => {
       `"${moment(tx.created_at).format("YYYY-MM-DD HH:mm:ss")}"`,
     ]);
 
-    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
-    const encodedUri = encodeURI(csvContent);
+    const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
+    // A Blob, because a data: URL is cut off at the first "#"; the BOM makes Excel read Cyrillic.
+    const url = URL.createObjectURL(new Blob([csvContent], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
+    link.setAttribute("href", url);
     link.setAttribute("download", `Geld_Transactions_${moment().format("YYYY-MM-DD")}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
 
     toast.success("CSV file downloaded successfully!");
   };
 
-  const FilterPanel = () => (
+  // Called as a function, not rendered as a component: a component defined here would be
+  // remounted on every keystroke and the search box would lose focus.
+  const filterPanel = (id) => (
     <div className="space-y-6">
       {/* Search */}
       <div>
@@ -110,7 +120,7 @@ const RecordInfo = () => {
             <label key={type} className="flex items-center gap-2 cursor-pointer">
               <input
                 type="radio"
-                name="type"
+                name={`type-${id}`}
                 className="radio radio-sm radio-primary"
                 checked={filters.type === type}
                 onChange={() => handleFilterChange("type", type)}
@@ -165,7 +175,7 @@ const RecordInfo = () => {
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="radio"
-              name="category"
+              name={`category-${id}`}
               className="radio radio-sm radio-primary"
               checked={filters.categoryId === "all"}
               onChange={() => handleFilterChange("categoryId", "all")}
@@ -176,7 +186,7 @@ const RecordInfo = () => {
             <label key={cat.id} className="flex items-center gap-2 cursor-pointer">
               <input
                 type="radio"
-                name="category"
+                name={`category-${id}`}
                 className="radio radio-sm radio-primary"
                 checked={filters.categoryId === cat.id}
                 onChange={() => handleFilterChange("categoryId", cat.id)}
@@ -285,7 +295,7 @@ const RecordInfo = () => {
       {/* Mobile filter drawer */}
       {showMobileFilters && (
         <div className="lg:hidden bg-white rounded-2xl border border-slate-200 p-5 mb-6 shadow-sm">
-          <FilterPanel />
+          {filterPanel("mobile")}
         </div>
       )}
 
@@ -297,7 +307,7 @@ const RecordInfo = () => {
               <FaFilter size={13} className="text-[#0166FF]" />
               Filters
             </h3>
-            <FilterPanel />
+            {filterPanel("desktop")}
           </div>
         </div>
 

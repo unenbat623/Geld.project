@@ -125,7 +125,7 @@ export const getCurrencySymbol = (name = "MNT") => {
 export const formatMoney = (amount, currency = "MNT") => {
   if (amount === undefined || amount === null || isNaN(amount)) return `0 ${getCurrencySymbol(currency)}`;
   const formatted = Math.abs(Number(amount)).toLocaleString("en-US");
-  return `${formatted} ${getCurrencySymbol(currency)}`;
+  return `${Number(amount) < 0 ? "-" : ""}${formatted} ${getCurrencySymbol(currency)}`;
 };
 
 export const formatDate = (dateString) => {

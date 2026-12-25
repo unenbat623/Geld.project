@@ -27,7 +27,7 @@ const Record = ({ transaction, showActions = false }) => {
       <div className="flex items-center gap-3 min-w-0">
         <div
           className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-          style={{ backgroundColor: transaction.category_color || (isIncome ? "#22C55E20" : "#EF444420") }}
+          style={{ backgroundColor: `${transaction.category_color || (isIncome ? "#22C55E" : "#EF4444")}20` }}
         >
           <span style={{ color: transaction.category_color || (isIncome ? "#22C55E" : "#EF4444") }}>
             {getIcons(transaction?.iconname, transaction.category_color || (isIncome ? "#22C55E" : "#EF4444"))}
@@ -55,7 +55,7 @@ const Record = ({ transaction, showActions = false }) => {
         </span>
 
         {showActions && (
-          <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+          <div className="lg:opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center gap-1">
             <button
               onClick={handleEdit}
               className="p-1.5 text-slate-400 hover:text-[#0166FF] rounded-lg hover:bg-blue-50 transition-colors"

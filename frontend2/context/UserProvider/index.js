@@ -1,14 +1,18 @@
-import myAxios from "@/utils/axios";
+import myAxios, { getToken, setToken } from "@/utils/axios";
 import React, { createContext, useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import { useRouter } from "next/router";
 
 export const UserContext = createContext();
 
+const PUBLIC_PAGES = ["/login", "/signup", "/404"];
+
 const UserProvider = ({ children }) => {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  // True once the saved session has been read, so pages do not redirect too early.
+  const [ready, setReady] = useState(false);
 
   const [formUserData, setLoginUserData] = useState({
     email: "",
@@ -23,15 +27,41 @@ const UserProvider = ({ children }) => {
   useEffect(() => {
     try {
       const savedUser = localStorage.getItem("geld_user");
-      if (savedUser) {
+      if (savedUser && getToken()) {
         setUser(JSON.parse(savedUser));
       }
     } catch (e) {
       console.error("Failed to load user from localStorage:", e);
     } finally {
       setLoading(false);
+      setReady(true);
     }
   }, []);
+
+  // The API answers 401 once a session has ended or expired.
+  useEffect(() => {
+    const id = myAxios.interceptors.response.use(undefined, (error) => {
+      if (error.response?.status === 401) clearSession();
+      return Promise.reject(error);
+    });
+    return () => myAxios.interceptors.response.eject(id);
+  }, []);
+
+  useEffect(() => {
+    if (ready && !user && !PUBLIC_PAGES.includes(router.pathname)) router.replace("/login");
+  }, [ready, user, router.pathname]);
+
+  const saveSession = (data) => {
+    setToken(data.token);
+    localStorage.setItem("geld_user", JSON.stringify(data.user));
+    setUser(data.user);
+  };
+
+  const clearSession = () => {
+    setToken(null);
+    localStorage.removeItem("geld_user");
+    setUser(null);
+  };
 
   const changeFormUserData = (key, value) => {
     setLoginUserData((prev) => ({ ...prev, [key]: value }));
@@ -56,8 +86,8 @@ const UserProvider = ({ children }) => {
       });
 
       if (data.user) {
-        setUser(data.user);
-        localStorage.setItem("geld_user", JSON.stringify(data.user));
+        saveSession(data);
+        setLoginUserData((prev) => ({ ...prev, password: "", rePassword: "" }));
         toast.success("Амжилттай нэвтэрлээ!");
         router.push("/");
       }
@@ -70,8 +100,11 @@ const UserProvider = ({ children }) => {
   };
 
   const logout = () => {
-    setUser(null);
-    localStorage.removeItem("geld_user");
+    // The request reads the token before it is cleared, and signing out must work offline too.
+    myAxios
+      .post("/auth/signout", null, { headers: { Authorization: `Bearer ${getToken()}` } })
+      .catch(() => {});
+    clearSession();
     router.push("/login");
     toast.info("Системээс гарлаа.");
   };
@@ -90,6 +123,10 @@ const UserProvider = ({ children }) => {
       toast.error("И-мэйл хаяг буруу байна (@ агуулсан байх).");
       return;
     }
+    if (formUserData.password.length < 8) {
+      toast.error("Нууц үг дор хаяж 8 тэмдэгт байх ёстой.");
+      return;
+    }
     if (formUserData.password !== formUserData.rePassword) {
       toast.error("Нууц үг хоорондоо тохирохгүй байна.");
       return;
@@ -104,8 +141,8 @@ const UserProvider = ({ children }) => {
       });
 
       if (data.user) {
-        setUser(data.user);
-        localStorage.setItem("geld_user", JSON.stringify(data.user));
+        saveSession(data);
+        setLoginUserData((prev) => ({ ...prev, password: "", rePassword: "" }));
         toast.success("Бүртгэл амжилттай үүслээ!");
         router.push("/sign_step");
       }

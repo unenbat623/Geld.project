@@ -1,10 +1,11 @@
 {
   "name": "geld-project",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
-    "dev": "cd frontend2 && npm run dev",
-    "build": "cd frontend2 && npm install && npm run build",
-    "start": "cd frontend2 && npm start"
+    "dev:api": "npm --prefix backend run dev",
+    "dev": "npm --prefix frontend2 run dev",
+    "build": "npm --prefix frontend2 run build",
+    "deploy": "npm --prefix backend run deploy && npm --prefix frontend2 run deploy"
   }
 }

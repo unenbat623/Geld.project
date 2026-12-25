@@ -18,19 +18,14 @@ const CategoryForm = ({ open, closeForm }) => {
       return;
     }
     setLoading(true);
-    try {
-      await addCategory({
-        name: name.trim(),
-        iconname: selectedIcon,
-        category_color: selectedColor,
-      });
-      toast.success("Category added!");
-      closeForm();
-    } catch (err) {
-      toast.error("Failed to add category. Try again.");
-    } finally {
-      setLoading(false);
-    }
+    // addCategory reports the result itself; the form stays open if saving failed.
+    const category = await addCategory({
+      name: name.trim(),
+      iconname: selectedIcon,
+      category_color: selectedColor,
+    });
+    setLoading(false);
+    if (category) closeForm();
   };
 
   const iconList = (availableIcons || []).map((i) => (typeof i === "string" ? { id: i, icon: getIcons(i, "#64748B") } : i));

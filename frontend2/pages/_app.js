@@ -1,7 +1,6 @@
 import "@/styles/globals.css";
 import Head from "next/head";
 import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 import UserProvider from "@/context/UserProvider";
 import { ThemeProvider } from "@/context/Theme";
 import { StepProvider } from "@/context/stepContext";

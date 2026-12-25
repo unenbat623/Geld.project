@@ -6,11 +6,20 @@ import { FaPlus, FaBars, FaTimes, FaUser, FaSignOutAlt, FaTachometerAlt, FaList 
 import { GeldLogo } from "@/components/common/GeldLogo";
 import RecordForm from "@/components/form/addRecordForm";
 import CategoryForm from "@/components/form/addCategoryForm";
+import { imageUrl } from "@/utils/axios";
 
 const Navbar = () => {
   const router = useRouter();
   const { user, logout } = useContext(UserContext);
-  const { isAddRecordOpen, setIsAddRecordOpen, isAddCategoryOpen, setIsAddCategoryOpen } = useContext(TransactionContext);
+  const {
+    isAddRecordOpen,
+    setIsAddRecordOpen,
+    isAddCategoryOpen,
+    setIsAddCategoryOpen,
+    isEditRecordOpen,
+    setIsEditRecordOpen,
+    editingTransaction,
+  } = useContext(TransactionContext);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const isActive = (path) => router.pathname === path;
@@ -76,7 +85,7 @@ const Navbar = () => {
                 >
                   <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-[#0166FF] font-bold text-sm">
                     {user?.avatar_img ? (
-                      <img src={user.avatar_img} alt={user.name} className="w-full h-full object-cover" />
+                      <img src={imageUrl(user.avatar_img)} alt={user.name} className="w-full h-full object-cover" />
                     ) : (
                       user?.name?.charAt(0)?.toUpperCase() || "U"
                     )}
@@ -131,7 +140,7 @@ const Navbar = () => {
             <div className="flex items-center gap-3 px-3 py-2 bg-slate-50 rounded-xl mb-3">
               <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-[#0166FF] font-bold">
                 {user?.avatar_img ? (
-                  <img src={user.avatar_img} alt={user.name} className="w-full h-full object-cover rounded-full" />
+                  <img src={imageUrl(user.avatar_img)} alt={user.name} className="w-full h-full object-cover rounded-full" />
                 ) : (
                   user?.name?.charAt(0)?.toUpperCase() || "U"
                 )}
@@ -199,6 +208,9 @@ const Navbar = () => {
 
       {/* Global Modals */}
       {isAddRecordOpen && <RecordForm open={isAddRecordOpen} closeForm={() => setIsAddRecordOpen(false)} />}
+      {isEditRecordOpen && (
+        <RecordForm open initialData={editingTransaction} closeForm={() => setIsEditRecordOpen(false)} />
+      )}
       {isAddCategoryOpen && <CategoryForm open={isAddCategoryOpen} closeForm={() => setIsAddCategoryOpen(false)} />}
     </>
   );
