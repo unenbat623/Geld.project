@@ -13,8 +13,6 @@ export default function App({ Component, pageProps }) {
         <title>Geld - Smart Financial Tracker</title>
         <meta name="description" content="Track your daily expenses, monitor income, and take full control of your personal budget with Geld." />
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="alternate icon" href="/favicon.ico" />
         <meta name="theme-color" content="#0166FF" />
       </Head>
       <UserProvider>
