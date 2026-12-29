@@ -56,10 +56,24 @@ const TransactionProvider = ({ children }) => {
     setTransactionData((prev) => ({ ...prev, [key]: value }));
   };
 
+  const defaultCategory = (type) =>
+    ((type === "INC" && categories.find((c) => c.iconname === "salary")) || categories[0])?.id || "";
+
+  /** Switches between income and expense. A category the user picked is kept. */
+  const changeTransactionType = (type) =>
+    setTransactionData((prev) => ({
+      ...prev,
+      transaction_type: type,
+      category_id:
+        !prev.category_id || prev.category_id === defaultCategory(prev.transaction_type)
+          ? defaultCategory(type)
+          : prev.category_id,
+    }));
+
   const resetTransactionForm = () => {
     setTransactionData({
       ...initialForm,
-      category_id: categories.length > 0 ? categories[0].id : "",
+      category_id: defaultCategory("EXP"),
       created_at: moment().format("YYYY-MM-DDTHH:mm"),
     });
     setEditingTransaction(null);
@@ -155,7 +169,7 @@ const TransactionProvider = ({ children }) => {
       await myAxios.post("/transactions/", {
         ...payload,
         user_id: user.id,
-        category_id: payload.category_id || (categories[0] ? categories[0].id : null),
+        category_id: payload.category_id || defaultCategory(payload.transaction_type) || null,
         amount: Number(payload.amount),
         created_at: toISO(payload.created_at),
       });
@@ -167,7 +181,7 @@ const TransactionProvider = ({ children }) => {
       return true;
     } catch (error) {
       console.error("Add transaction error:", error);
-      toast.error("Гүйлгээ нэмэхэд алдаа гарлаа: " + (error.response?.data?.message || error.message));
+      toast.error("Гүйлгээ нэмэхэд алдаа гарлаа: " + (error.response?.data?.message || "сервертэй холбогдож чадсангүй."));
       return false;
     }
   };
@@ -249,6 +263,7 @@ const TransactionProvider = ({ children }) => {
         transactionData,
         setTransactionData,
         changeTransactionData,
+        changeTransactionType,
         resetTransactionForm,
         editingTransaction,
         setEditingTransaction,

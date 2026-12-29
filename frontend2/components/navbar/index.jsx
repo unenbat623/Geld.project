@@ -43,7 +43,7 @@ const Navbar = () => {
                       : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
                   }`}
                 >
-                  Dashboard
+                  Хянах самбар
                 </button>
                 <button
                   onClick={() => router.push("/record")}
@@ -53,7 +53,7 @@ const Navbar = () => {
                       : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
                   }`}
                 >
-                  Records
+                  Гүйлгээ
                 </button>
                 <button
                   onClick={() => router.push("/profile")}
@@ -63,7 +63,7 @@ const Navbar = () => {
                       : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
                   }`}
                 >
-                  Profile
+                  Профайл
                 </button>
               </nav>
             </div>
@@ -75,7 +75,7 @@ const Navbar = () => {
                 className="btn btn-sm sm:btn-md bg-[#0166FF] hover:bg-blue-700 border-none text-white rounded-full px-4 sm:px-5 font-normal flex items-center gap-2 shadow-sm"
               >
                 <FaPlus size={12} />
-                <span>Record</span>
+                <span>Бичилт</span>
               </button>
 
               <div className="dropdown dropdown-end">
@@ -96,19 +96,19 @@ const Navbar = () => {
                   className="menu menu-sm dropdown-content mt-3 z-30 p-2 shadow-lg bg-base-100 rounded-2xl w-56 border border-slate-100"
                 >
                   <li className="px-3 py-2 border-b border-slate-100 mb-1">
-                    <p className="font-semibold text-slate-800 truncate">{user?.name || "User"}</p>
+                    <p className="font-semibold text-slate-800 truncate">{user?.name || "Хэрэглэгч"}</p>
                     <p className="text-xs text-slate-400 truncate">{user?.email || ""}</p>
                   </li>
                   <li>
                     <a onClick={() => router.push("/profile")} className="py-2 text-slate-700">
                       <FaUser className="text-slate-400" />
-                      <span>Profile</span>
+                      <span>Профайл</span>
                     </a>
                   </li>
                   <li>
                     <a onClick={logout} className="py-2 text-red-600 hover:bg-red-50">
                       <FaSignOutAlt className="text-red-400" />
-                      <span>Logout</span>
+                      <span>Гарах</span>
                     </a>
                   </li>
                 </ul>
@@ -122,7 +122,7 @@ const Navbar = () => {
                 className="btn btn-xs bg-[#0166FF] hover:bg-blue-700 border-none text-white rounded-full px-3 font-normal flex items-center gap-1"
               >
                 <FaPlus size={10} />
-                <span>Record</span>
+                <span>Бичилт</span>
               </button>
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -146,7 +146,7 @@ const Navbar = () => {
                 )}
               </div>
               <div className="overflow-hidden">
-                <p className="font-semibold text-slate-800 text-sm truncate">{user?.name || "User"}</p>
+                <p className="font-semibold text-slate-800 text-sm truncate">{user?.name || "Хэрэглэгч"}</p>
                 <p className="text-xs text-slate-400 truncate">{user?.email || ""}</p>
               </div>
             </div>
@@ -161,7 +161,7 @@ const Navbar = () => {
               }`}
             >
               <FaTachometerAlt />
-              <span>Dashboard</span>
+              <span>Хянах самбар</span>
             </button>
 
             <button
@@ -174,7 +174,7 @@ const Navbar = () => {
               }`}
             >
               <FaList />
-              <span>Records</span>
+              <span>Гүйлгээ</span>
             </button>
 
             <button
@@ -187,7 +187,7 @@ const Navbar = () => {
               }`}
             >
               <FaUser />
-              <span>Profile</span>
+              <span>Профайл</span>
             </button>
 
             <div className="border-t border-slate-100 pt-2 mt-2">
@@ -199,7 +199,7 @@ const Navbar = () => {
                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50"
               >
                 <FaSignOutAlt />
-                <span>Logout</span>
+                <span>Гарах</span>
               </button>
             </div>
           </div>

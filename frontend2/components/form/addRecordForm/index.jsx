@@ -8,7 +8,7 @@ import moment from "moment";
 import myAxios from "@/utils/axios";
 
 const RecordForm = ({ open, closeForm, initialData = null }) => {
-  const { transactionData, setTransactionData, resetTransactionForm, addTransaction, updateTransaction, categories, changeTransactionData } =
+  const { transactionData, setTransactionData, resetTransactionForm, addTransaction, updateTransaction, categories, changeTransactionData, changeTransactionType } =
     useContext(TransactionContext);
   const { user } = useContext(UserContext);
   const [loading, setLoading] = useState(false);
@@ -54,11 +54,11 @@ const RecordForm = ({ open, closeForm, initialData = null }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!transactionData.amount || Number(transactionData.amount) <= 0) {
-      toast.error("Please enter a valid amount");
+      toast.error("Дүнгээ зөв оруулна уу");
       return;
     }
     if (!transactionData.name?.trim()) {
-      toast.error("Please enter a name");
+      toast.error("Нэрээ оруулна уу");
       return;
     }
 
@@ -80,7 +80,7 @@ const RecordForm = ({ open, closeForm, initialData = null }) => {
               <FaPlus size={12} />
             </div>
             <h2 className="font-bold text-slate-800 text-lg">
-              {isEditMode ? "Edit Record" : "Add New Record"}
+              {isEditMode ? "Бичилт засах" : "Шинэ бичилт"}
             </h2>
           </div>
           <button
@@ -101,9 +101,9 @@ const RecordForm = ({ open, closeForm, initialData = null }) => {
                   ? "bg-[#0166FF] text-white shadow-sm"
                   : "text-slate-500 hover:text-slate-700"
               }`}
-              onClick={() => changeTransactionData("transaction_type", "EXP")}
+              onClick={() => changeTransactionType("EXP")}
             >
-              Expense
+              Зарлага
             </button>
             <button
               type="button"
@@ -112,15 +112,15 @@ const RecordForm = ({ open, closeForm, initialData = null }) => {
                   ? "bg-emerald-500 text-white shadow-sm"
                   : "text-slate-500 hover:text-slate-700"
               }`}
-              onClick={() => changeTransactionData("transaction_type", "INC")}
+              onClick={() => changeTransactionType("INC")}
             >
-              Income
+              Орлого
             </button>
           </div>
 
           {/* Amount Input & Quick Chips */}
           <div>
-            <label className="text-xs font-semibold text-slate-600 block mb-1.5">Amount</label>
+            <label className="text-xs font-semibold text-slate-600 block mb-1.5">Дүн</label>
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-base">
                 {getCurrencySymbol(currency)}
@@ -142,14 +142,14 @@ const RecordForm = ({ open, closeForm, initialData = null }) => {
                   onClick={() => changeTransactionData("amount", "")}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-slate-600 bg-slate-200/60 px-2 py-1 rounded-md"
                 >
-                  Clear
+                  Арилгах
                 </button>
               )}
             </div>
 
             {/* Quick Amount Chips */}
             <div className="flex items-center gap-1.5 mt-2.5 overflow-x-auto pb-1">
-              <span className="text-[11px] font-semibold text-slate-400 mr-1 flex-shrink-0">Quick Add:</span>
+              <span className="text-[11px] font-semibold text-slate-400 mr-1 flex-shrink-0">Хурдан нэмэх:</span>
               {quickAmounts.map((q) => (
                 <button
                   key={q}
@@ -166,7 +166,7 @@ const RecordForm = ({ open, closeForm, initialData = null }) => {
           {/* Name & Date */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs font-semibold text-slate-600 block mb-1.5">Transaction Name</label>
+              <label className="text-xs font-semibold text-slate-600 block mb-1.5">Гүйлгээний нэр</label>
               <input
                 type="text"
                 name="name"
@@ -175,12 +175,12 @@ const RecordForm = ({ open, closeForm, initialData = null }) => {
                 value={transactionData.name}
                 onChange={(e) => changeTransactionData("name", e.target.value)}
                 className="input input-bordered w-full bg-[#F9FAFB] border-slate-200 focus:outline-none focus:border-[#0166FF]"
-                placeholder="e.g. Grocery, Coffee, Salary..."
+                placeholder="Жишээ: Хүнс, Кофе, Цалин"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-600 block mb-1.5">Date & Time</label>
+              <label className="text-xs font-semibold text-slate-600 block mb-1.5">Огноо, цаг</label>
               <input
                 type="datetime-local"
                 name="created_at"
@@ -194,7 +194,7 @@ const RecordForm = ({ open, closeForm, initialData = null }) => {
           {/* Category Dropdown & Quick Badges */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-semibold text-slate-600">Category</label>
+              <label className="text-xs font-semibold text-slate-600">Ангилал</label>
             </div>
             <select
               name="category_id"
@@ -202,7 +202,7 @@ const RecordForm = ({ open, closeForm, initialData = null }) => {
               onChange={(e) => changeTransactionData("category_id", e.target.value)}
               className="select select-bordered w-full bg-[#F9FAFB] border-slate-200 focus:outline-none focus:border-[#0166FF]"
             >
-              <option value="">Select a category</option>
+              <option value="">Ангилал сонгох</option>
               {localCategories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
                   {cat.name}
@@ -238,13 +238,13 @@ const RecordForm = ({ open, closeForm, initialData = null }) => {
 
           {/* Note */}
           <div>
-            <label className="text-xs font-semibold text-slate-600 block mb-1.5">Note (optional)</label>
+            <label className="text-xs font-semibold text-slate-600 block mb-1.5">Тэмдэглэл (заавал биш)</label>
             <textarea
               name="description"
               rows="2"
               value={transactionData.description || ""}
               onChange={(e) => changeTransactionData("description", e.target.value)}
-              placeholder="Additional details or context..."
+              placeholder="Нэмэлт мэдээлэл"
               className="textarea textarea-bordered w-full bg-[#F9FAFB] border-slate-200 focus:outline-none focus:border-[#0166FF]"
             ></textarea>
           </div>
@@ -264,7 +264,7 @@ const RecordForm = ({ open, closeForm, initialData = null }) => {
             ) : (
               <>
                 <FaCheckCircle size={14} />
-                <span>{isEditMode ? "Save Changes" : isIncome ? "Add Income Record" : "Add Expense Record"}</span>
+                <span>{isEditMode ? "Хадгалах" : isIncome ? "Орлого нэмэх" : "Зарлага нэмэх"}</span>
               </>
             )}
           </button>

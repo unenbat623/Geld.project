@@ -38,15 +38,15 @@ export const GeldCard = () => {
       {/* Bottom row: Balance & Cardholder Name */}
       <div className="relative z-10 flex items-end justify-between">
         <div>
-          <p className="text-xs text-blue-200/80 font-medium uppercase tracking-wider mb-0.5">Total Balance</p>
+          <p className="text-xs text-blue-200/80 font-medium uppercase tracking-wider mb-0.5">Нийт үлдэгдэл</p>
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             {formatMoney(balance, currency)}
           </h2>
         </div>
         <div className="text-right">
-          <p className="text-xs text-blue-200/80 font-medium uppercase tracking-wider mb-0.5">Cardholder</p>
+          <p className="text-xs text-blue-200/80 font-medium uppercase tracking-wider mb-0.5">Эзэмшигч</p>
           <p className="text-sm font-semibold truncate max-w-[120px] sm:max-w-[150px]">
-            {user?.name || "User"}
+            {user?.name || "Хэрэглэгч"}
           </p>
         </div>
       </div>

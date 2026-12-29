@@ -18,8 +18,11 @@ export const FinancialInsights = () => {
     savingsRate = Math.max(0, Math.round(((income - expense) / income) * 100));
   }
 
-  // Calculate daily average spend this month
-  const dailyAverage = expense > 0 ? Math.round(expense / 30) : 0;
+  const monthAgo = Date.now() - 30 * 86_400_000;
+  const recentExpense = transactions
+    .filter((tx) => tx.transaction_type === "EXP" && Date.parse(tx.created_at) >= monthAgo)
+    .reduce((sum, tx) => sum + Number(tx.amount), 0);
+  const dailyAverage = Math.round(recentExpense / 30);
 
   // Top spending category
   const topCategory = breakdown && breakdown.length > 0 ? breakdown[0] : null;
@@ -36,19 +39,19 @@ export const FinancialInsights = () => {
                 <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
                   <FaPiggyBank size={16} />
                 </div>
-                <h3 className="font-bold text-slate-800 text-sm">Savings Rate</h3>
+                <h3 className="font-bold text-slate-800 text-sm">Хуримтлалын хувь</h3>
               </div>
               <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
                 savingsRate >= 30 ? "bg-emerald-50 text-emerald-600" : savingsRate > 0 ? "bg-amber-50 text-amber-600" : "bg-slate-100 text-slate-500"
               }`}>
-                {savingsRate >= 30 ? "Excellent" : savingsRate > 0 ? "Moderate" : "Start Saving"}
+                {savingsRate >= 30 ? "Маш сайн" : savingsRate > 0 ? "Дунд зэрэг" : "Хуримтлуулж эхлээрэй"}
               </span>
             </div>
 
             <div className="mt-4">
               <div className="flex items-baseline justify-between mb-2">
                 <span className="text-3xl font-extrabold text-slate-900">{savingsRate}%</span>
-                <span className="text-xs text-slate-400 font-medium">Goal: 30%+</span>
+                <span className="text-xs text-slate-400 font-medium">Зорилт: 30%+</span>
               </div>
               
               {/* Progress bar */}
@@ -65,8 +68,8 @@ export const FinancialInsights = () => {
 
           <p className="text-xs text-slate-400 mt-4">
             {savingsRate >= 30
-              ? "🎉 Great job! You are saving over 30% of your earnings."
-              : "💡 Tip: Try saving at least 20-30% of your monthly income."}
+              ? "🎉 Маш сайн! Орлогынхоо 30%-иас дээшийг хуримтлуулж байна."
+              : "💡 Зөвлөгөө: Сарын орлогынхоо 20–30%-ийг хуримтлуулж үзээрэй."}
           </p>
         </div>
 
@@ -78,22 +81,22 @@ export const FinancialInsights = () => {
                 <div className="w-8 h-8 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center">
                   <FaFire size={16} />
                 </div>
-                <h3 className="font-bold text-slate-800 text-sm">Daily Average Spend</h3>
+                <h3 className="font-bold text-slate-800 text-sm">Өдрийн дундаж зарлага</h3>
               </div>
-              <span className="text-xs text-slate-400">Past 30 Days</span>
+              <span className="text-xs text-slate-400">Сүүлийн 30 хоног</span>
             </div>
 
             <div className="mt-4">
               <h4 className="text-3xl font-extrabold text-slate-900 tracking-tight">
                 {formatMoney(dailyAverage, currency)}
               </h4>
-              <p className="text-xs text-slate-400 mt-1">Average daily expenditure</p>
+              <p className="text-xs text-slate-400 mt-1">Өдөрт дунджаар зарцуулсан</p>
             </div>
           </div>
 
           <div className="mt-4 pt-3 border-t border-slate-50 flex items-center gap-2 text-xs text-slate-500">
             <FaShieldAlt className="text-[#0166FF]" />
-            <span>Monthly runway safe</span>
+            <span>Сүүлийн 30 хоногийн зарлагаас тооцов</span>
           </div>
         </div>
 
@@ -105,7 +108,7 @@ export const FinancialInsights = () => {
                 <div className="w-8 h-8 rounded-xl bg-blue-100 text-[#0166FF] flex items-center justify-center">
                   <FaChartLine size={16} />
                 </div>
-                <h3 className="font-bold text-slate-800 text-sm">Top Expense Category</h3>
+                <h3 className="font-bold text-slate-800 text-sm">Хамгийн их зарлагатай ангилал</h3>
               </div>
             </div>
 
@@ -123,12 +126,12 @@ export const FinancialInsights = () => {
                     {formatMoney(topCategory.total, currency)}
                   </p>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    Accounts for <strong className="text-slate-700">{topCategory.percentage}%</strong> of total expenses
+                    Нийт зарлагын <strong className="text-slate-700">{topCategory.percentage}%</strong>
                   </p>
                 </div>
               ) : (
                 <div className="py-2 text-slate-400 text-sm">
-                  <p>No expense data yet</p>
+                  <p>Зарлага бүртгээгүй байна</p>
                 </div>
               )}
             </div>
@@ -136,7 +139,7 @@ export const FinancialInsights = () => {
 
           <div className="mt-4 pt-3 border-t border-slate-50 flex items-center gap-2 text-xs text-slate-500">
             <FaLightbulb className="text-amber-500" />
-            <span>Review category limits to optimize</span>
+            <span>Хэмнэх боломжтой эсэхийг эндээс хараарай</span>
           </div>
         </div>
 

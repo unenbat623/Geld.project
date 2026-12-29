@@ -49,7 +49,7 @@ app.notFound((c) => c.json({ message: "Not found" }, 404));
 app.onError((error, c) => {
   if (error instanceof HTTPException) return c.json({ message: error.message }, error.status);
   console.error(error);
-  return c.json({ message: "Something went wrong. Please try again." }, 500);
+  return c.json({ message: "Алдаа гарлаа. Дахин оролдоно уу." }, 500);
 });
 
 export default app;

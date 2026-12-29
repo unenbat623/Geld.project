@@ -40,11 +40,11 @@ export const AuthHero = ({ title, subtitle }) => {
           {/* Card Info */}
           <div className="flex justify-between items-end">
             <div>
-              <p className="text-[11px] uppercase tracking-widest text-blue-200/80 font-medium mb-1">Total Balance</p>
+              <p className="text-[11px] uppercase tracking-widest text-blue-200/80 font-medium mb-1">Нийт үлдэгдэл</p>
               <h3 className="text-3xl font-extrabold tracking-tight">₮ 12,450,000</h3>
             </div>
             <div className="text-right">
-              <p className="text-[10px] uppercase tracking-widest text-blue-200/80 font-medium">Valid Thru</p>
+              <p className="text-[10px] uppercase tracking-widest text-blue-200/80 font-medium">Хүчинтэй</p>
               <p className="text-xs font-semibold">12/28</p>
             </div>
           </div>
@@ -55,7 +55,7 @@ export const AuthHero = ({ title, subtitle }) => {
               <FaArrowUp size={12} />
             </div>
             <div>
-              <p className="text-[10px] text-slate-400 font-semibold uppercase">Salary Deposit</p>
+              <p className="text-[10px] text-slate-400 font-semibold uppercase">Цалин орлоо</p>
               <p className="text-xs font-bold text-emerald-600">+₮ 3,500,000</p>
             </div>
           </div>
@@ -66,7 +66,7 @@ export const AuthHero = ({ title, subtitle }) => {
               <FaArrowDown size={12} />
             </div>
             <div>
-              <p className="text-[10px] text-slate-400 font-semibold uppercase">Shopping & Food</p>
+              <p className="text-[10px] text-slate-400 font-semibold uppercase">Дэлгүүр, хоол</p>
               <p className="text-xs font-bold text-slate-800">-₮ 125,000</p>
             </div>
           </div>
@@ -75,10 +75,10 @@ export const AuthHero = ({ title, subtitle }) => {
         {/* Text Section */}
         <div className="mt-14 text-center">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-3">
-            {title || "Smart Financial Tracking"}
+            {title || "Санхүүгээ ухаалгаар хяна"}
           </h2>
           <p className="text-blue-100/80 text-sm leading-relaxed max-w-sm mx-auto">
-            {subtitle || "Track daily expenses, set category budgets, and understand your financial health with interactive analytics."}
+            {subtitle || "Өдөр тутмын зарлагаа бүртгэж, санхүүгийн байдлаа графикаар хараарай."}
           </p>
 
           {/* Feature Badges */}

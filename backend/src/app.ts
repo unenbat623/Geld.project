@@ -23,7 +23,7 @@ export async function sessionUser(c: Context<App>) {
 
 export const requireUser = createMiddleware<App>(async (c, next) => {
   const userId = await sessionUser(c);
-  if (!userId) throw fail(401, "Please sign in");
+  if (!userId) throw fail(401, "Нэвтэрнэ үү");
   c.set("userId", userId);
   await next();
 });

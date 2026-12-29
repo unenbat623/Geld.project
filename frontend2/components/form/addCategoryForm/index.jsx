@@ -14,7 +14,7 @@ const CategoryForm = ({ open, closeForm }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name.trim()) {
-      toast.error("Please enter a category name");
+      toast.error("Ангиллын нэрээ оруулна уу");
       return;
     }
     setLoading(true);
@@ -41,7 +41,7 @@ const CategoryForm = ({ open, closeForm }) => {
       <div className="modal-box max-w-md shadow-2xl rounded-3xl p-0 overflow-hidden relative z-10">
         {/* Header */}
         <div className="flex justify-between items-center px-6 py-5 border-b border-slate-100">
-          <h2 className="font-bold text-slate-800 text-lg">Add Category</h2>
+          <h2 className="font-bold text-slate-800 text-lg">Ангилал нэмэх</h2>
           <button
             onClick={closeForm}
             className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
@@ -60,27 +60,27 @@ const CategoryForm = ({ open, closeForm }) => {
               {getIcons(selectedIcon, "white")}
             </div>
             <div>
-              <p className="font-semibold text-slate-800">{name || "Category Name"}</p>
+              <p className="font-semibold text-slate-800">{name || "Ангиллын нэр"}</p>
               <p className="text-xs text-slate-400 capitalize">{selectedIcon}</p>
             </div>
           </div>
 
           {/* Name */}
           <div>
-            <label className="text-xs font-semibold text-slate-600 block mb-1.5">Category Name</label>
+            <label className="text-xs font-semibold text-slate-600 block mb-1.5">Ангиллын нэр</label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="input input-bordered w-full bg-[#F9FAFB] border-slate-200 focus:outline-none focus:border-[#0166FF]"
-              placeholder="e.g. Food, Transport..."
+              placeholder="Жишээ: Хоол, Унаа"
             />
           </div>
 
           {/* Icon Picker */}
           <div>
-            <label className="text-xs font-semibold text-slate-600 block mb-2">Choose Icon</label>
+            <label className="text-xs font-semibold text-slate-600 block mb-2">Дүрс сонгох</label>
             <div className="grid grid-cols-8 gap-2">
               {iconList.map((iconObj) => (
                 <button
@@ -103,7 +103,7 @@ const CategoryForm = ({ open, closeForm }) => {
 
           {/* Color Picker */}
           <div>
-            <label className="text-xs font-semibold text-slate-600 block mb-2">Choose Color</label>
+            <label className="text-xs font-semibold text-slate-600 block mb-2">Өнгө сонгох</label>
             <div className="flex flex-wrap gap-2">
               {colorList.map((color) => (
                 <button
@@ -131,7 +131,7 @@ const CategoryForm = ({ open, closeForm }) => {
             ) : (
               <>
                 <FaCheckCircle size={14} />
-                Add Category
+                Ангилал нэмэх
               </>
             )}
           </button>

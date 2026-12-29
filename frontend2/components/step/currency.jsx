@@ -17,9 +17,9 @@ const Currency = () => {
 
         {/* Stepper */}
         <ul className="steps w-full max-w-xs mb-8 text-xs font-medium">
-          <li className="step step-primary">Currency</li>
-          <li className="step">Balance</li>
-          <li className="step">Finish</li>
+          <li className="step step-primary">Валют</li>
+          <li className="step">Үлдэгдэл</li>
+          <li className="step">Дуусгах</li>
         </ul>
 
         {/* Icon */}
@@ -27,9 +27,9 @@ const Currency = () => {
           <FaMoneyBillWave size={28} />
         </div>
 
-        <h2 className="text-2xl font-bold text-slate-800 mb-2">Select Base Currency</h2>
+        <h2 className="text-2xl font-bold text-slate-800 mb-2">Үндсэн валютаа сонгох</h2>
         <p className="text-slate-500 text-sm max-w-sm mb-6">
-          Your base currency will be used for calculation and display across all dashboard summaries.
+          Бүх дүнг энэ валютаар харуулна.
         </p>
 
         {/* Form control */}
@@ -40,13 +40,13 @@ const Currency = () => {
             value={stepData.currency_type || "MNT"}
             onChange={(e) => changeStepData("currency_type", e.target.value)}
           >
-            <option value="MNT">MNT - Mongolian Tugrik (₮)</option>
-            <option value="USD">USD - US Dollar ($)</option>
-            <option value="EUR">EUR - Euro (€)</option>
-            <option value="CNY">CNY - Chinese Yuan (¥)</option>
-            <option value="JPY">JPY - Japanese Yen (¥)</option>
-            <option value="GBP">GBP - British Pound (£)</option>
-            <option value="KRW">KRW - Korean Won (₩)</option>
+            <option value="MNT">MNT - Монгол төгрөг (₮)</option>
+            <option value="USD">USD - Америк доллар ($)</option>
+            <option value="EUR">EUR - Евро (€)</option>
+            <option value="CNY">CNY - Хятад юань (¥)</option>
+            <option value="JPY">JPY - Япон иен (¥)</option>
+            <option value="GBP">GBP - Британи фунт (£)</option>
+            <option value="KRW">KRW - Солонгос вон (₩)</option>
           </select>
         </div>
 
@@ -55,7 +55,7 @@ const Currency = () => {
           className="btn bg-[#0166FF] hover:bg-blue-700 border-none w-full max-w-xs text-white rounded-full text-base font-medium"
           onClick={changeStep}
         >
-          Confirm & Next
+          Үргэлжлүүлэх
         </button>
       </div>
     </div>

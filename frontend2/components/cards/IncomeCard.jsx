@@ -10,23 +10,23 @@ const IncomeCard = ({ totalIncome = 0, currency = "MNT" }) => {
           <div className="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center text-green-600">
             <FaArrowUp size={10} />
           </div>
-          <p className="font-semibold text-slate-800 text-sm sm:text-base">Total Income</p>
+          <p className="font-semibold text-slate-800 text-sm sm:text-base">Нийт орлого</p>
         </div>
 
         <div className="mt-4">
           <h3 className="font-bold text-2xl sm:text-3xl text-slate-900 tracking-tight">
             {formatMoney(totalIncome, currency)}
           </h3>
-          <p className="text-xs text-slate-400 mt-1">Your Total Income Amount</p>
+          <p className="text-xs text-slate-400 mt-1">Бүх орлогын дүн</p>
         </div>
       </div>
 
       <div className="flex items-center gap-2 mt-4 pt-3 text-xs text-slate-500">
         <span className="inline-flex items-center text-green-600 font-medium bg-green-50 px-2 py-0.5 rounded-md">
           <FaArrowUp size={8} className="mr-1" />
-          Income
+          Орлого
         </span>
-        <span>Earned this period</span>
+        <span>Бүртгэсэн бүх хугацаанд</span>
       </div>
     </div>
   );

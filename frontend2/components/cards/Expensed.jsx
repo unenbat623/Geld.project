@@ -10,23 +10,23 @@ const ExpensedCard = ({ totalExpense = 0, currency = "MNT" }) => {
           <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-[#0166FF]">
             <FaArrowDown size={10} />
           </div>
-          <p className="font-semibold text-slate-800 text-sm sm:text-base">Total Expenses</p>
+          <p className="font-semibold text-slate-800 text-sm sm:text-base">Нийт зарлага</p>
         </div>
 
         <div className="mt-4">
           <h3 className="font-bold text-2xl sm:text-3xl text-slate-900 tracking-tight">
             -{formatMoney(totalExpense, currency)}
           </h3>
-          <p className="text-xs text-slate-400 mt-1">Your Total Expense Amount</p>
+          <p className="text-xs text-slate-400 mt-1">Бүх зарлагын дүн</p>
         </div>
       </div>
 
       <div className="flex items-center gap-2 mt-4 pt-3 text-xs text-slate-500">
         <span className="inline-flex items-center text-[#0166FF] font-medium bg-blue-50 px-2 py-0.5 rounded-md">
           <FaArrowDown size={8} className="mr-1" />
-          Expense
+          Зарлага
         </span>
-        <span>Spent this period</span>
+        <span>Бүртгэсэн бүх хугацаанд</span>
       </div>
     </div>
   );

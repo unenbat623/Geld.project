@@ -15,7 +15,7 @@ const Record = ({ transaction, showActions = false }) => {
   };
 
   const handleDelete = async () => {
-    if (window.confirm("Are you sure you want to delete this record?")) {
+    if (window.confirm("Энэ гүйлгээг устгах уу?")) {
       await deleteTransaction(transaction.id);
     }
   };
@@ -36,12 +36,12 @@ const Record = ({ transaction, showActions = false }) => {
 
         <div className="min-w-0">
           <h2 className="font-semibold text-slate-800 text-sm truncate">{transaction?.name}</h2>
-          <div className="flex items-center gap-2 mt-0.5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2 mt-0.5">
             {transaction.category_name && (
               <span className="text-xs text-slate-400 truncate">{transaction.category_name}</span>
             )}
             <span className="text-xs text-slate-300 hidden sm:block">•</span>
-            <span className="text-xs text-slate-400 hidden sm:block">{formatDate(transaction?.created_at)}</span>
+            <span className="text-xs text-slate-400 whitespace-nowrap">{formatDate(transaction?.created_at)}</span>
           </div>
         </div>
       </div>
@@ -59,14 +59,14 @@ const Record = ({ transaction, showActions = false }) => {
             <button
               onClick={handleEdit}
               className="p-1.5 text-slate-400 hover:text-[#0166FF] rounded-lg hover:bg-blue-50 transition-colors"
-              title="Edit"
+              title="Засах" aria-label="Засах"
             >
               <FaEdit size={12} />
             </button>
             <button
               onClick={handleDelete}
               className="p-1.5 text-slate-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors"
-              title="Delete"
+              title="Устгах" aria-label="Устгах"
             >
               <FaTrash size={12} />
             </button>

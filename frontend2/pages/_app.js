@@ -1,29 +1,38 @@
 import "@/styles/globals.css";
+import { Fragment, useContext } from "react";
 import Head from "next/head";
 import { ToastContainer } from "react-toastify";
-import UserProvider from "@/context/UserProvider";
+import UserProvider, { UserContext } from "@/context/UserProvider";
 import { ThemeProvider } from "@/context/Theme";
 import { StepProvider } from "@/context/stepContext";
 import TransactionProvider from "@/context/TransactionContext";
+
+/** Starts everything below afresh when the person changes, so nobody sees the previous person's data. */
+function PerUser({ children }) {
+  const { user } = useContext(UserContext);
+  return <Fragment key={user?.id ?? "guest"}>{children}</Fragment>;
+}
 
 export default function App({ Component, pageProps }) {
   return (
     <>
       <Head>
-        <title>Geld - Smart Financial Tracker</title>
-        <meta name="description" content="Track your daily expenses, monitor income, and take full control of your personal budget with Geld." />
+        <title>Geld — Хувийн санхүү</title>
+        <meta name="description" content="Орлого, зарлагаа хялбар бүртгэж, хувийн санхүүгээ хянах апп." />
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
         <meta name="theme-color" content="#0166FF" />
       </Head>
       <UserProvider>
-        <TransactionProvider>
-          <ThemeProvider>
-            <StepProvider>
-              <Component {...pageProps} />
-              <ToastContainer position="top-right" autoClose={3000} />
-            </StepProvider>
-          </ThemeProvider>
-        </TransactionProvider>
+        <PerUser>
+          <TransactionProvider>
+            <ThemeProvider>
+              <StepProvider>
+                <Component {...pageProps} />
+              </StepProvider>
+            </ThemeProvider>
+          </TransactionProvider>
+        </PerUser>
+        <ToastContainer position="top-right" autoClose={3000} />
       </UserProvider>
     </>
   );

@@ -33,7 +33,7 @@ users.use("/:userId", requireUser);
 users.get("/:userId", async (c) => {
   assertSelf(c.get("userId"), c.req.param("userId"));
   const row = await c.env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(c.get("userId")).first<UserRow>();
-  if (!row) throw fail(404, "User not found");
+  if (!row) throw fail(404, "Хэрэглэгч олдсонгүй");
   return c.json({ message: "success", user: publicUser(row) });
 });
 
@@ -58,10 +58,10 @@ users.put("/:userId", async (c) => {
        WHERE id = ? RETURNING *`,
     ).bind(body.currency_type ?? null, body.balance ?? null, body.name ?? null, body.email ?? null,
       body.avatar_img || null, body.bio ?? null, new Date().toISOString(), userId).first<UserRow>();
-    if (!row) throw fail(404, "User not found");
+    if (!row) throw fail(404, "Хэрэглэгч олдсонгүй");
     return c.json({ message: "success", user: publicUser(row) });
   } catch (error) {
-    if (isDuplicate(error)) throw fail(400, "User email already exists");
+    if (isDuplicate(error)) throw fail(400, "Энэ и-мэйл хаяг бүртгэлтэй байна");
     throw error;
   }
 });
@@ -85,17 +85,17 @@ uploads.post(
   requireUser,
   bodyLimit({
     maxSize: MAX_IMAGE_BYTES + 16 * 1024,
-    onError: () => { throw fail(413, "Image must be 4 MB or smaller"); },
+    onError: () => { throw fail(413, "Зураг 4 MB-аас ихгүй байна"); },
   }),
   async (c) => {
     const userId = c.get("userId");
     assertSelf(userId, c.req.param("userId"));
     const file = await c.req.formData().then((form) => form.get("image") as unknown, () => null);
-    if (!(file instanceof File) || !file.size) throw fail(400, "No file uploaded");
-    if (file.size > MAX_IMAGE_BYTES) throw fail(413, "Image must be 4 MB or smaller");
+    if (!(file instanceof File) || !file.size) throw fail(400, "Зураг сонгоно уу");
+    if (file.size > MAX_IMAGE_BYTES) throw fail(413, "Зураг 4 MB-аас ихгүй байна");
     const bytes = new Uint8Array(await file.arrayBuffer());
     const type = imageType(bytes);
-    if (!type) throw fail(400, "Use a JPEG, PNG, GIF or WebP image");
+    if (!type) throw fail(400, "JPEG, PNG, GIF эсвэл WebP зураг сонгоно уу");
 
     const previous = await c.env.DB.prepare("SELECT avatar_img FROM users WHERE id = ?")
       .bind(userId).first<string>("avatar_img");

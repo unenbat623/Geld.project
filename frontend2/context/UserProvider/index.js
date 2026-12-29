@@ -5,6 +5,10 @@ import { useRouter } from "next/router";
 
 export const UserContext = createContext();
 
+const OFFLINE = "Сервертэй холбогдож чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.";
+
+const EMPTY_FORM = { email: "", password: "", rePassword: "", name: "", currency_type: "MNT", balance: 0 };
+
 const PUBLIC_PAGES = ["/login", "/signup", "/404"];
 
 const UserProvider = ({ children }) => {
@@ -14,14 +18,7 @@ const UserProvider = ({ children }) => {
   // True once the saved session has been read, so pages do not redirect too early.
   const [ready, setReady] = useState(false);
 
-  const [formUserData, setLoginUserData] = useState({
-    email: "",
-    password: "",
-    rePassword: "",
-    name: "",
-    currency_type: "MNT",
-    balance: 0,
-  });
+  const [formUserData, setLoginUserData] = useState(EMPTY_FORM);
 
   // Restore user session from localStorage
   useEffect(() => {
@@ -61,6 +58,7 @@ const UserProvider = ({ children }) => {
     setToken(null);
     localStorage.removeItem("geld_user");
     setUser(null);
+    setLoginUserData(EMPTY_FORM);
   };
 
   const changeFormUserData = (key, value) => {
@@ -92,7 +90,7 @@ const UserProvider = ({ children }) => {
         router.push("/");
       }
     } catch (error) {
-      const msg = error.response?.data?.message || error.message || "Нэвтрэхэд алдаа гарлаа.";
+      const msg = error.response?.data?.message || OFFLINE;
       toast.error(msg);
     } finally {
       setLoading(false);
@@ -147,7 +145,7 @@ const UserProvider = ({ children }) => {
         router.push("/sign_step");
       }
     } catch (error) {
-      const msg = error.response?.data?.message || error.message || "Бүртгэл хийхэд алдаа гарлаа.";
+      const msg = error.response?.data?.message || OFFLINE;
       toast.error(msg);
     } finally {
       setLoading(false);
@@ -167,7 +165,7 @@ const UserProvider = ({ children }) => {
         return updated;
       }
     } catch (error) {
-      const msg = error.response?.data?.message || error.message || "Шинэчлэхэд алдаа гарлаа.";
+      const msg = error.response?.data?.message || OFFLINE;
       toast.error(msg);
     } finally {
       setLoading(false);

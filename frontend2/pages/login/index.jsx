@@ -33,14 +33,14 @@ const Login = () => {
 
 
           <div className="text-center mb-8">
-            <h1 className="font-bold text-2xl sm:text-3xl text-slate-900 tracking-tight">Welcome back</h1>
-            <p className="text-slate-500 text-sm mt-2">Welcome back! Please enter your details</p>
+            <h1 className="font-bold text-2xl sm:text-3xl text-slate-900 tracking-tight">Тавтай морил</h1>
+            <p className="text-slate-500 text-sm mt-2">И-мэйл, нууц үгээ оруулна уу</p>
           </div>
 
           <form onSubmit={handleSubmit} className="w-full flex flex-col gap-4">
             {/* Email */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Email Address</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">И-мэйл хаяг</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <FaEnvelope size={14} />
@@ -60,7 +60,7 @@ const Login = () => {
             {/* Password */}
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="block text-xs font-semibold text-slate-700">Password</label>
+                <label className="block text-xs font-semibold text-slate-700">Нууц үг</label>
               </div>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -94,7 +94,7 @@ const Login = () => {
                 <span className="loading loading-spinner loading-sm"></span>
               ) : (
                 <>
-                  <span>Sign in</span>
+                  <span>Нэвтрэх</span>
                   <FaArrowRight size={13} />
                 </>
               )}
@@ -102,13 +102,13 @@ const Login = () => {
           </form>
 
           <div className="flex items-center gap-2 mt-6 text-sm text-slate-600">
-            <span>Don't have an account?</span>
+            <span>Бүртгэлгүй юу?</span>
             <button
               type="button"
               className="text-[#0166FF] font-semibold hover:underline"
               onClick={() => router.push("/signup")}
             >
-              Sign up
+              Бүртгүүлэх
             </button>
           </div>
         </div>
@@ -116,8 +116,8 @@ const Login = () => {
 
       {/* Right Hero Section */}
       <AuthHero
-        title="Track Your Finances Seamlessly"
-        subtitle="Manage daily expenses, monitor incoming salary, and take full control of your personal budget with real-time analytics."
+        title="Санхүүгээ хялбар хяна"
+        subtitle="Өдөр тутмын зарлага, цалингаа бүртгэж, хувийн төсвөө графикаар хянаарай."
       />
     </div>
   );

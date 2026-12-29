@@ -14,12 +14,12 @@ const BottomSection = () => {
       <div className="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-          <h2 className="font-bold text-slate-800 text-base sm:text-lg">Recent Transactions</h2>
+          <h2 className="font-bold text-slate-800 text-base sm:text-lg">Сүүлийн гүйлгээ</h2>
           <button
             onClick={() => router.push("/record")}
             className="text-xs font-semibold text-[#0166FF] hover:underline"
           >
-            View All →
+            Бүгдийг харах →
           </button>
         </div>
 
@@ -28,8 +28,8 @@ const BottomSection = () => {
           {recent.length === 0 ? (
             <div className="text-center py-12 text-slate-400 text-sm">
               <p className="text-2xl mb-2">💳</p>
-              <p>No transactions yet</p>
-              <p className="text-xs mt-1">Add your first record using the "+ Record" button above</p>
+              <p>Гүйлгээ алга</p>
+              <p className="text-xs mt-1">Дээрх «Бичилт» товчоор эхний гүйлгээгээ нэмээрэй</p>
             </div>
           ) : (
             recent.map((transaction) => (

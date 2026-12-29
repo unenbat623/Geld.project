@@ -28,21 +28,21 @@ const SignUp = () => {
 
 
           <div className="text-center mb-8">
-            <h1 className="font-bold text-2xl sm:text-3xl text-slate-900 tracking-tight">Create your account</h1>
-            <p className="text-slate-500 text-sm mt-2">Sign up in seconds to start tracking your money smartly</p>
+            <h1 className="font-bold text-2xl sm:text-3xl text-slate-900 tracking-tight">Бүртгэл үүсгэх</h1>
+            <p className="text-slate-500 text-sm mt-2">Хэдхэн секундэд бүртгүүлээд мөнгөө хянаж эхлээрэй</p>
           </div>
 
           <form onSubmit={handleSubmit} className="w-full flex flex-col gap-4">
             {/* Name */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Full Name</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Нэр</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <FaUser size={14} />
                 </div>
                 <input
                   type="text"
-                  placeholder="John Doe"
+                  placeholder="Жишээ: Бат"
                   name="name"
                   required
                   onChange={(e) => changeFormUserData("name", e.target.value)}
@@ -54,7 +54,7 @@ const SignUp = () => {
 
             {/* Email */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Email Address</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">И-мэйл хаяг</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <FaEnvelope size={14} />
@@ -73,7 +73,7 @@ const SignUp = () => {
 
             {/* Password */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Нууц үг</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <FaLock size={14} />
@@ -102,7 +102,7 @@ const SignUp = () => {
 
             {/* Re-Password */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Confirm Password</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Нууц үгээ давтах</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <FaLock size={14} />
@@ -135,7 +135,7 @@ const SignUp = () => {
                 <span className="loading loading-spinner loading-sm"></span>
               ) : (
                 <>
-                  <span>Create Account</span>
+                  <span>Бүртгүүлэх</span>
                   <FaArrowRight size={13} />
                 </>
               )}
@@ -143,13 +143,13 @@ const SignUp = () => {
           </form>
 
           <div className="flex items-center gap-2 mt-6 text-sm text-slate-600">
-            <span>Already have an account?</span>
+            <span>Бүртгэлтэй юу?</span>
             <button
               type="button"
               className="text-[#0166FF] font-semibold hover:underline"
               onClick={() => router.push("/login")}
             >
-              Log in
+              Нэвтрэх
             </button>
           </div>
         </div>
@@ -157,8 +157,8 @@ const SignUp = () => {
 
       {/* Right Hero Section */}
       <AuthHero
-        title="Smart Money Management"
-        subtitle="Gain complete financial control. Log transactions seamlessly, set budgets, and watch your wealth grow with interactive analytics."
+        title="Мөнгөө ухаалгаар удирд"
+        subtitle="Орлого, зарлагаа хялбар бүртгэж, мөнгө тань хаашаа явж байгааг графикаар хараарай."
       />
     </div>
   );

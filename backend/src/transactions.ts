@@ -92,7 +92,7 @@ for (const path of ["/total", "/total/:user_id"] as const) {
          COALESCE(SUM(CASE WHEN tr.transaction_type = 'EXP' THEN tr.amount END), 0) AS expense
        FROM users u LEFT JOIN transactions tr ON tr.user_id = u.id WHERE u.id = ? GROUP BY u.id`,
     ).bind(userId).first<{ balance: number; currency_type: string; income: number; expense: number }>();
-    if (!row) throw fail(404, "User not found");
+    if (!row) throw fail(404, "Хэрэглэгч олдсонгүй");
     return c.json({
       message: "success",
       totalIncome: row.income,
@@ -148,13 +148,13 @@ transactions.put("/:id", async (c) => {
      WHERE id = ? AND user_id = ? RETURNING *`,
   ).bind(body.name ?? null, body.description ?? null, body.amount ?? null, body.transaction_type ?? null,
     body.category_id ?? null, body.created_at ?? null, new Date().toISOString(), c.req.param("id"), userId).first();
-  if (!transaction) throw fail(404, "Transaction not found");
+  if (!transaction) throw fail(404, "Гүйлгээ олдсонгүй");
   return c.json({ message: "Transaction updated successfully", transaction });
 });
 
 transactions.delete("/:id", async (c) => {
   const { meta } = await c.env.DB.prepare("DELETE FROM transactions WHERE id = ? AND user_id = ?")
     .bind(c.req.param("id"), c.get("userId")).run();
-  if (!meta.changes) throw fail(404, "Transaction not found");
+  if (!meta.changes) throw fail(404, "Гүйлгээ олдсонгүй");
   return c.json({ message: "Transaction deleted successfully" });
 });

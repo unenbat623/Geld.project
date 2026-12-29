@@ -17,9 +17,9 @@ const Finish = () => {
 
         {/* Stepper */}
         <ul className="steps w-full max-w-xs mb-8 text-xs font-medium">
-          <li className="step step-primary">Currency</li>
-          <li className="step step-primary">Balance</li>
-          <li className="step step-primary">Finish</li>
+          <li className="step step-primary">Валют</li>
+          <li className="step step-primary">Үлдэгдэл</li>
+          <li className="step step-primary">Дуусгах</li>
         </ul>
 
         {/* Icon */}
@@ -27,9 +27,9 @@ const Finish = () => {
           <FaCheck size={26} />
         </div>
 
-        <h2 className="text-2xl font-bold text-slate-800 mb-2">Good Job!</h2>
+        <h2 className="text-2xl font-bold text-slate-800 mb-2">Бэлэн боллоо!</h2>
         <p className="text-slate-500 text-sm max-w-sm mb-8 leading-relaxed">
-          Your wallet setup is complete. You can now start adding records, tracking your expenses, and viewing charts.
+          Тохиргоо дууслаа. Одоо орлого, зарлагаа бүртгэж, графикаар харж болно.
         </p>
 
         <button
@@ -37,7 +37,7 @@ const Finish = () => {
           className="btn bg-[#0166FF] hover:bg-blue-700 border-none w-full max-w-xs text-white rounded-full text-base font-medium"
           onClick={goToDashboard}
         >
-          Go to Dashboard
+          Хянах самбар руу
         </button>
       </div>
     </div>

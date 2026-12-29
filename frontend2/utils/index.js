@@ -128,17 +128,35 @@ export const formatMoney = (amount, currency = "MNT") => {
   return `${Number(amount) < 0 ? "-" : ""}${formatted} ${getCurrencySymbol(currency)}`;
 };
 
+/** Makes a phone photo small enough to upload. A picture this browser cannot open is sent as it is. */
+export const shrinkPhoto = async (file, size = 512) => {
+  try {
+    const image = await createImageBitmap(file);
+    const scale = Math.min(1, size / Math.max(image.width, image.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#fff"; // JPEG has no transparency.
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return (await new Promise((done) => canvas.toBlob(done, "image/jpeg", 0.85))) || file;
+  } catch {
+    return file;
+  }
+};
+
 export const formatDate = (dateString) => {
   if (!dateString) return "";
   const date = moment(dateString);
   const now = moment();
 
   if (date.isSame(now, "day")) {
-    return `Today, ${date.format("HH:mm")}`;
+    return `Өнөөдөр, ${date.format("HH:mm")}`;
   } else if (date.isSame(now.clone().subtract(1, "days"), "day")) {
-    return `Yesterday, ${date.format("HH:mm")}`;
+    return `Өчигдөр, ${date.format("HH:mm")}`;
   } else {
-    return date.format("MMM D, YYYY HH:mm");
+    return date.format("YYYY.MM.DD HH:mm");
   }
 };
 

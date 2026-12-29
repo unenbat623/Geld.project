@@ -3,7 +3,7 @@ import { useRouter } from "next/router";
 import { UserContext } from "@/context/UserProvider";
 import { TransactionContext } from "@/context/TransactionContext";
 import { FaUser, FaEnvelope, FaMoneyBillWave, FaCamera, FaArrowLeft, FaCoins } from "react-icons/fa";
-import { formatMoney, getCurrencySymbol } from "@/utils";
+import { formatMoney, getCurrencySymbol, shrinkPhoto } from "@/utils";
 import myAxios, { imageUrl } from "@/utils/axios";
 import { toast } from "react-toastify";
 
@@ -59,10 +59,11 @@ const ProfilePage = () => {
 
   const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = ""; // so the same photo can be chosen again
     if (!file || !user?.id) return;
 
     const data = new FormData();
-    data.append("image", file);
+    data.append("image", await shrinkPhoto(file), "avatar.jpg");
 
     try {
       setUploading(true);
@@ -91,15 +92,15 @@ const ProfilePage = () => {
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Settings</span>
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">User Profile</h1>
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Тохиргоо</span>
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">Хэрэглэгчийн профайл</h1>
           </div>
           <button
             onClick={() => router.push("/")}
             className="btn btn-ghost btn-sm sm:btn-md gap-2 text-slate-600 hover:text-slate-900"
           >
             <FaArrowLeft size={14} />
-            <span>Dashboard</span>
+            <span>Хянах самбар</span>
           </button>
         </div>
 
@@ -120,7 +121,7 @@ const ProfilePage = () => {
                   onClick={handleAvatarClick}
                   disabled={uploading}
                   className="absolute bottom-0 right-0 p-2 bg-[#0166FF] text-white rounded-full shadow-lg hover:bg-blue-700 transition-colors"
-                  title="Change avatar"
+                  title="Зураг солих"
                 >
                   <FaCamera size={14} />
                 </button>
@@ -144,15 +145,15 @@ const ProfilePage = () => {
 
               <div className="w-full border-t border-slate-100 pt-4 flex flex-col gap-2 text-left">
                 <div className="flex justify-between text-sm">
-                  <span className="text-slate-500">Base Currency:</span>
+                  <span className="text-slate-500">Үндсэн валют:</span>
                   <span className="font-semibold text-slate-800">
                     {user.currency_type || "MNT"} ({getCurrencySymbol(user.currency_type)})
                   </span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-slate-500">Member Since:</span>
+                  <span className="text-slate-500">Бүртгүүлсэн:</span>
                   <span className="font-semibold text-slate-800">
-                    {user.created_at ? new Date(user.created_at).toLocaleDateString() : "Recent"}
+                    {user.created_at ? new Date(user.created_at).toLocaleDateString("mn-MN") : ""}
                   </span>
                 </div>
               </div>
@@ -162,23 +163,23 @@ const ProfilePage = () => {
             <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80">
               <h3 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
                 <FaCoins className="text-[#0166FF]" />
-                <span>Financial Overview</span>
+                <span>Санхүүгийн тойм</span>
               </h3>
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
-                  <span className="text-slate-600">Total Income</span>
+                  <span className="text-slate-600">Нийт орлого</span>
                   <span className="font-bold text-green-600">
                     +{formatMoney(totals.totalIncome, user.currency_type)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
-                  <span className="text-slate-600">Total Expense</span>
+                  <span className="text-slate-600">Нийт зарлага</span>
                   <span className="font-bold text-red-600">
                     -{formatMoney(totals.totalExpense, user.currency_type)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center p-3 bg-blue-50/60 rounded-xl">
-                  <span className="text-slate-700 font-medium">Net Balance</span>
+                  <span className="text-slate-700 font-medium">Үлдэгдэл</span>
                   <span className="font-bold text-[#0166FF]">
                     {formatMoney(totals.netBalance, user.currency_type)}
                   </span>
@@ -190,13 +191,13 @@ const ProfilePage = () => {
           {/* Right Column: Edit Profile Form */}
           <div className="lg:col-span-2 bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
             <h2 className="text-xl font-bold text-slate-800 mb-6 pb-3 border-b border-slate-100">
-              Account Details
+              Бүртгэлийн мэдээлэл
             </h2>
 
             <form onSubmit={handleSave} className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="label text-xs font-semibold text-slate-600 pb-1">Full Name</label>
+                  <label className="label text-xs font-semibold text-slate-600 pb-1">Нэр</label>
                   <div className="relative">
                     <input
                       type="text"
@@ -205,13 +206,13 @@ const ProfilePage = () => {
                       value={formData.name}
                       onChange={handleChange}
                       className="input input-bordered w-full bg-[#F9FAFB] border-slate-200 focus:outline-none focus:border-[#0166FF]"
-                      placeholder="John Doe"
+                      placeholder="Жишээ: Бат"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="label text-xs font-semibold text-slate-600 pb-1">Email Address</label>
+                  <label className="label text-xs font-semibold text-slate-600 pb-1">И-мэйл хаяг</label>
                   <input
                     type="email"
                     name="email"
@@ -224,25 +225,25 @@ const ProfilePage = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="label text-xs font-semibold text-slate-600 pb-1">Base Currency</label>
+                  <label className="label text-xs font-semibold text-slate-600 pb-1">Үндсэн валют</label>
                   <select
                     name="currency_type"
                     value={formData.currency_type}
                     onChange={handleChange}
                     className="select select-bordered w-full bg-[#F9FAFB] border-slate-200 focus:outline-none focus:border-[#0166FF]"
                   >
-                    <option value="MNT">MNT - Mongolian Tugrik (₮)</option>
-                    <option value="USD">USD - US Dollar ($)</option>
-                    <option value="EUR">EUR - Euro (€)</option>
-                    <option value="CNY">CNY - Chinese Yuan (¥)</option>
-                    <option value="JPY">JPY - Japanese Yen (¥)</option>
-                    <option value="GBP">GBP - British Pound (£)</option>
-                    <option value="KRW">KRW - Korean Won (₩)</option>
+                    <option value="MNT">MNT - Монгол төгрөг (₮)</option>
+                    <option value="USD">USD - Америк доллар ($)</option>
+                    <option value="EUR">EUR - Евро (€)</option>
+                    <option value="CNY">CNY - Хятад юань (¥)</option>
+                    <option value="JPY">JPY - Япон иен (¥)</option>
+                    <option value="GBP">GBP - Британи фунт (£)</option>
+                    <option value="KRW">KRW - Солонгос вон (₩)</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="label text-xs font-semibold text-slate-600 pb-1">Starting Balance</label>
+                  <label className="label text-xs font-semibold text-slate-600 pb-1">Эхний үлдэгдэл</label>
                   <input
                     type="number"
                     name="balance"
@@ -256,13 +257,13 @@ const ProfilePage = () => {
               </div>
 
               <div>
-                <label className="label text-xs font-semibold text-slate-600 pb-1">Bio / Note</label>
+                <label className="label text-xs font-semibold text-slate-600 pb-1">Миний тухай</label>
                 <textarea
                   name="bio"
                   rows="4"
                   value={formData.bio}
                   onChange={handleChange}
-                  placeholder="Tell something about yourself or financial goals..."
+                  placeholder="Өөрийн тухай эсвэл санхүүгийн зорилгоо бичээрэй"
                   className="textarea textarea-bordered w-full bg-[#F9FAFB] border-slate-200 focus:outline-none focus:border-[#0166FF]"
                 ></textarea>
               </div>
@@ -273,7 +274,7 @@ const ProfilePage = () => {
                   disabled={saving}
                   className="btn bg-[#0166FF] hover:bg-blue-700 border-none text-white px-8 rounded-full font-medium shadow-sm transition-all"
                 >
-                  {saving ? <span className="loading loading-spinner loading-sm"></span> : "Save Changes"}
+                  {saving ? <span className="loading loading-spinner loading-sm"></span> : "Хадгалах"}
                 </button>
               </div>
             </form>

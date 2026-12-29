@@ -30,7 +30,7 @@ const categoryBody = z.object({
 
 const limitAttempts = createMiddleware<App>(async (c, next) => {
   const { success } = await c.env.AUTH_LIMIT.limit({ key: c.req.header("CF-Connecting-IP") ?? "unknown" });
-  if (!success) throw fail(429, "Too many attempts. Please wait a minute and try again.");
+  if (!success) throw fail(429, "Хэт олон оролдлого хийлээ. Нэг минут хүлээгээд дахин оролдоно уу.");
   await next();
 });
 
@@ -56,7 +56,7 @@ auth.post("/signup", limitAttempts, async (c) => {
       "INSERT INTO users (id, email, name, password, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?) RETURNING *",
     ).bind(crypto.randomUUID(), body.email, body.name, await hashPassword(body.password), now, now).first<UserRow>();
   } catch (error) {
-    if (isDuplicate(error)) throw fail(400, "User email already exists");
+    if (isDuplicate(error)) throw fail(400, "Энэ и-мэйл хаяг бүртгэлтэй байна");
     throw error;
   }
   const token = await createSession(c.env.DB, row!.id);
@@ -67,10 +67,10 @@ auth.post("/signin", limitAttempts, async (c) => {
   const body = await readBody(c, signinBody);
   const targetEmail = (body.userEmail || body.email)?.trim().toLowerCase();
   const password = body.userPassword || body.password;
-  if (!targetEmail || !password) throw fail(400, "Email and password are required");
+  if (!targetEmail || !password) throw fail(400, "И-мэйл, нууц үгээ оруулна уу");
 
   const row = await c.env.DB.prepare("SELECT * FROM users WHERE email = ?").bind(targetEmail).first<UserRow>();
-  if (!(await verifyPassword(password, row?.password)) || !row) throw fail(400, "Wrong email or password");
+  if (!(await verifyPassword(password, row?.password)) || !row) throw fail(400, "И-мэйл эсвэл нууц үг буруу байна");
   return c.json({ message: "success", user: publicUser(row), token: await createSession(c.env.DB, row.id) });
 });
 
@@ -100,7 +100,7 @@ for (const path of ["/getCategory", "/category"]) {
   auth.get(path, async (c) => {
     const userId = await sessionUser(c);
     const requested = c.req.query("user_id");
-    if (requested && !userId) throw fail(401, "Please sign in");
+    if (requested && !userId) throw fail(401, "Нэвтэрнэ үү");
     if (userId) assertSelf(userId, requested);
     const { results } = await c.env.DB.prepare(
       "SELECT * FROM category WHERE user_id IS NULL OR user_id = ? ORDER BY created_at ASC",

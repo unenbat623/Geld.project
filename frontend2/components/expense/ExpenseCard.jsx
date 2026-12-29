@@ -79,7 +79,7 @@ const ExpenseCards = () => {
     for (let i = 5; i >= 0; i--) {
       const monthMoment = moment().subtract(i, "months");
       const monthKey = monthMoment.format("YYYY-MM");
-      const monthLabel = monthMoment.format("MMM");
+      const monthLabel = monthMoment.format("M-р сар");
       months.push(monthLabel);
 
       let monthInc = 0;
@@ -100,13 +100,13 @@ const ExpenseCards = () => {
       labels: months,
       datasets: [
         {
-          label: "Income",
+          label: "Орлого",
           data: incomeData,
           backgroundColor: "#22C55E",
           borderRadius: 6,
         },
         {
-          label: "Expense",
+          label: "Зарлага",
           data: expenseData,
           backgroundColor: "#EF4444",
           borderRadius: 6,
@@ -119,7 +119,7 @@ const ExpenseCards = () => {
   const doughnutChartData = useMemo(() => {
     if (!breakdown || breakdown.length === 0) {
       return {
-        labels: ["No expenses"],
+        labels: ["Зарлага алга"],
         datasets: [
           {
             data: [1],
@@ -149,8 +149,8 @@ const ExpenseCards = () => {
       {/* Left: Income - Expense Bar Chart */}
       <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-          <h2 className="font-bold text-slate-800 text-base sm:text-lg">Income & Expense</h2>
-          <span className="text-xs text-slate-400">Last 6 Months</span>
+          <h2 className="font-bold text-slate-800 text-base sm:text-lg">Орлого ба зарлага</h2>
+          <span className="text-xs text-slate-400">Сүүлийн 6 сар</span>
         </div>
         <div className="w-full h-64 sm:h-72">
           <Bar options={barOptions} data={barChartData} />
@@ -160,9 +160,9 @@ const ExpenseCards = () => {
       {/* Right: Category Breakdown Doughnut Chart */}
       <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-          <h2 className="font-bold text-slate-800 text-base sm:text-lg">Expenses by Category</h2>
+          <h2 className="font-bold text-slate-800 text-base sm:text-lg">Ангиллаар харсан зарлага</h2>
           <span className="text-xs text-slate-400 font-medium">
-            Total: {formatMoney(totals.totalExpense, currency)}
+            Нийт: {formatMoney(totals.totalExpense, currency)}
           </span>
         </div>
 
@@ -171,14 +171,14 @@ const ExpenseCards = () => {
             <div className="w-24 h-24 mb-3">
               <Doughnut data={doughnutChartData} options={doughnutOptions} />
             </div>
-            <p>No expense records to display</p>
+            <p>Зарлагын бүртгэл алга</p>
           </div>
         ) : (
           <div className="flex flex-col sm:flex-row items-center gap-6 h-full">
             <div className="w-44 h-44 sm:w-52 sm:h-52 relative flex-shrink-0 flex items-center justify-center">
               <Doughnut data={doughnutChartData} options={doughnutOptions} />
               <div className="absolute flex flex-col items-center justify-center pointer-events-none">
-                <span className="text-xs text-slate-400 uppercase font-semibold">Total</span>
+                <span className="text-xs text-slate-400 uppercase font-semibold">Нийт</span>
                 <span className="text-sm font-bold text-slate-800">
                   {formatMoney(totals.totalExpense, currency)}
                 </span>

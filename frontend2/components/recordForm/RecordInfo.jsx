@@ -7,6 +7,14 @@ import { FaSearch, FaFilter, FaTimes, FaFileCsv, FaPlus, FaCalendarAlt, FaArrowU
 import moment from "moment";
 import { toast } from "react-toastify";
 
+const DATE_PRESETS = [
+  { id: "all", label: "Бүх хугацаа" },
+  { id: "today", label: "Өнөөдөр" },
+  { id: "week", label: "Энэ 7 хоног" },
+  { id: "month", label: "Энэ сар" },
+  { id: "year", label: "Энэ жил" },
+];
+
 const RecordInfo = () => {
   const { transactions, categories, filters, setFilters, loading, setIsAddCategoryOpen, setIsAddRecordOpen } =
     useContext(TransactionContext);
@@ -63,18 +71,18 @@ const RecordInfo = () => {
   // Export to CSV
   const handleExportCSV = () => {
     if (filteredTransactions.length === 0) {
-      toast.info("No records to export.");
+      toast.info("Татах гүйлгээ алга.");
       return;
     }
 
-    const headers = ["ID", "Name", "Type", "Amount", "Currency", "Category", "Description", "Date"];
+    const headers = ["ID", "Нэр", "Төрөл", "Дүн", "Валют", "Ангилал", "Тэмдэглэл", "Огноо"];
     const rows = filteredTransactions.map((tx) => [
       `"${tx.id}"`,
       `"${(tx.name || "").replace(/"/g, '""')}"`,
-      tx.transaction_type === "INC" ? "Income" : "Expense",
+      tx.transaction_type === "INC" ? "Орлого" : "Зарлага",
       tx.amount,
       currency,
-      `"${(tx.category_name || "General").replace(/"/g, '""')}"`,
+      `"${(tx.category_name || "Бусад").replace(/"/g, '""')}"`,
       `"${(tx.description || "").replace(/"/g, '""')}"`,
       `"${moment(tx.created_at).format("YYYY-MM-DD HH:mm:ss")}"`,
     ]);
@@ -90,7 +98,7 @@ const RecordInfo = () => {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 
-    toast.success("CSV file downloaded successfully!");
+    toast.success("CSV файл татагдлаа!");
   };
 
   // Called as a function, not rendered as a component: a component defined here would be
@@ -99,12 +107,12 @@ const RecordInfo = () => {
     <div className="space-y-6">
       {/* Search */}
       <div>
-        <label className="text-xs font-semibold text-slate-600 uppercase tracking-wider block mb-2">Search</label>
+        <label className="text-xs font-semibold text-slate-600 uppercase tracking-wider block mb-2">Хайх</label>
         <div className="relative">
           <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={13} />
           <input
             type="text"
-            placeholder="Search name, note..."
+            placeholder="Нэр, тэмдэглэлээр хайх"
             value={filters.search}
             onChange={(e) => handleFilterChange("search", e.target.value)}
             className="input input-bordered w-full pl-9 bg-white border-slate-200 text-sm focus:outline-none focus:border-[#0166FF]"
@@ -114,7 +122,7 @@ const RecordInfo = () => {
 
       {/* Type */}
       <div>
-        <label className="text-xs font-semibold text-slate-600 uppercase tracking-wider block mb-2">Type</label>
+        <label className="text-xs font-semibold text-slate-600 uppercase tracking-wider block mb-2">Төрөл</label>
         <div className="flex flex-col gap-2">
           {["ALL", "INC", "EXP"].map((type) => (
             <label key={type} className="flex items-center gap-2 cursor-pointer">
@@ -126,7 +134,7 @@ const RecordInfo = () => {
                 onChange={() => handleFilterChange("type", type)}
               />
               <span className="text-sm text-slate-700">
-                {type === "ALL" ? "All Types" : type === "INC" ? "Income only (+)" : "Expense only (-)"}
+                {type === "ALL" ? "Бүгд" : type === "INC" ? "Зөвхөн орлого (+)" : "Зөвхөн зарлага (-)"}
               </span>
             </label>
           ))}
@@ -135,15 +143,9 @@ const RecordInfo = () => {
 
       {/* Date Range Presets */}
       <div>
-        <label className="text-xs font-semibold text-slate-600 uppercase tracking-wider block mb-2">Date Range</label>
+        <label className="text-xs font-semibold text-slate-600 uppercase tracking-wider block mb-2">Хугацаа</label>
         <div className="grid grid-cols-2 gap-1.5">
-          {[
-            { id: "all", label: "All Time" },
-            { id: "today", label: "Today" },
-            { id: "week", label: "This Week" },
-            { id: "month", label: "This Month" },
-            { id: "year", label: "This Year" },
-          ].map((preset) => (
+          {DATE_PRESETS.map((preset) => (
             <button
               key={preset.id}
               type="button"
@@ -163,7 +165,7 @@ const RecordInfo = () => {
       {/* Category */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <label className="text-xs font-semibold text-slate-600 uppercase tracking-wider">Category</label>
+          <label className="text-xs font-semibold text-slate-600 uppercase tracking-wider">Ангилал</label>
           <button
             onClick={() => setIsAddCategoryOpen(true)}
             className="text-[11px] font-semibold text-[#0166FF] hover:underline flex items-center gap-1"
@@ -180,7 +182,7 @@ const RecordInfo = () => {
               checked={filters.categoryId === "all"}
               onChange={() => handleFilterChange("categoryId", "all")}
             />
-            <span className="text-sm text-slate-700">All categories</span>
+            <span className="text-sm text-slate-700">Бүх ангилал</span>
           </label>
           {categories.map((cat) => (
             <label key={cat.id} className="flex items-center gap-2 cursor-pointer">
@@ -211,7 +213,7 @@ const RecordInfo = () => {
           className="btn btn-ghost btn-sm w-full text-slate-500 hover:text-red-500 border border-slate-200 rounded-xl"
         >
           <FaTimes size={12} />
-          Reset Filters
+          Шүүлтийг арилгах
         </button>
       )}
     </div>
@@ -222,18 +224,18 @@ const RecordInfo = () => {
       {/* Header & Quick Action Buttons */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">History</span>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">Records & Statements</h1>
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Түүх</span>
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">Гүйлгээ ба хуулга</h1>
         </div>
 
         <div className="flex items-center gap-2.5">
           <button
             onClick={handleExportCSV}
             className="btn btn-sm sm:btn-md bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl font-medium shadow-xs gap-2"
-            title="Download CSV report"
+            title="CSV тайлан татах"
           >
             <FaFileCsv size={16} className="text-emerald-600" />
-            <span>Export CSV</span>
+            <span>CSV татах</span>
           </button>
 
           <button
@@ -241,7 +243,7 @@ const RecordInfo = () => {
             className="btn btn-sm sm:btn-md bg-[#0166FF] hover:bg-blue-700 border-none text-white rounded-xl font-medium shadow-sm gap-2"
           >
             <FaPlus size={12} />
-            <span>Add Record</span>
+            <span>Бичилт нэмэх</span>
           </button>
 
           <button
@@ -260,7 +262,7 @@ const RecordInfo = () => {
             <FaArrowUp size={12} />
           </div>
           <div>
-            <p className="text-[11px] text-slate-400 font-semibold uppercase">Filtered Income</p>
+            <p className="text-[11px] text-slate-400 font-semibold uppercase">Шүүсэн орлого</p>
             <p className="text-sm sm:text-base font-bold text-green-600">
               +{formatMoney(filteredIncome, currency)}
             </p>
@@ -272,7 +274,7 @@ const RecordInfo = () => {
             <FaArrowDown size={12} />
           </div>
           <div>
-            <p className="text-[11px] text-slate-400 font-semibold uppercase">Filtered Expense</p>
+            <p className="text-[11px] text-slate-400 font-semibold uppercase">Шүүсэн зарлага</p>
             <p className="text-sm sm:text-base font-bold text-red-500">
               -{formatMoney(filteredExpense, currency)}
             </p>
@@ -284,9 +286,9 @@ const RecordInfo = () => {
             <FaCalendarAlt size={12} />
           </div>
           <div>
-            <p className="text-[11px] text-slate-400 font-semibold uppercase">Showing Records</p>
+            <p className="text-[11px] text-slate-400 font-semibold uppercase">Харуулж буй</p>
             <p className="text-sm sm:text-base font-bold text-slate-800">
-              {filteredTransactions.length} of {transactions.length} items
+              {filteredTransactions.length} / {transactions.length} гүйлгээ
             </p>
           </div>
         </div>
@@ -305,7 +307,7 @@ const RecordInfo = () => {
           <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm sticky top-24">
             <h3 className="font-bold text-slate-800 mb-5 flex items-center gap-2">
               <FaFilter size={13} className="text-[#0166FF]" />
-              Filters
+              Шүүлт
             </h3>
             {filterPanel("desktop")}
           </div>
@@ -316,11 +318,11 @@ const RecordInfo = () => {
           <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
               <h2 className="font-bold text-slate-800">
-                Transaction History
+                Гүйлгээний түүх
               </h2>
               {datePreset !== "all" && (
                 <span className="text-xs font-semibold bg-blue-50 text-[#0166FF] px-2.5 py-1 rounded-full">
-                  Filter: {datePreset.toUpperCase()}
+                  {DATE_PRESETS.find((p) => p.id === datePreset).label}
                 </span>
               )}
             </div>
@@ -333,8 +335,8 @@ const RecordInfo = () => {
               ) : filteredTransactions.length === 0 ? (
                 <div className="text-center py-16 text-slate-400 text-sm">
                   <p className="text-3xl mb-3">🔍</p>
-                  <p className="font-medium">No transactions match your criteria</p>
-                  <p className="text-xs mt-1">Try adjusting your search or date filters</p>
+                  <p className="font-medium">Тохирох гүйлгээ алга</p>
+                  <p className="text-xs mt-1">Хайлт эсвэл хугацаагаа өөрчилж үзээрэй</p>
                 </div>
               ) : (
                 filteredTransactions.map((transaction) => (

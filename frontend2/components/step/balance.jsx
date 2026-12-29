@@ -23,9 +23,9 @@ const Balance = () => {
 
         {/* Stepper */}
         <ul className="steps w-full max-w-xs mb-8 text-xs font-medium">
-          <li className="step step-primary">Currency</li>
-          <li className="step step-primary">Balance</li>
-          <li className="step">Finish</li>
+          <li className="step step-primary">Валют</li>
+          <li className="step step-primary">Үлдэгдэл</li>
+          <li className="step">Дуусгах</li>
         </ul>
 
         {/* Icon */}
@@ -33,9 +33,9 @@ const Balance = () => {
           <FaCoins size={28} />
         </div>
 
-        <h2 className="text-2xl font-bold text-slate-800 mb-2">Set Initial Balance</h2>
+        <h2 className="text-2xl font-bold text-slate-800 mb-2">Эхний үлдэгдлээ оруулах</h2>
         <p className="text-slate-500 text-sm max-w-sm mb-6">
-          How much money or cash is currently in your wallet or bank account?
+          Одоо таны хэтэвч, дансанд хэдий хэмжээний мөнгө байгаа вэ?
         </p>
 
         {/* Form control */}
@@ -61,7 +61,7 @@ const Balance = () => {
             type="submit"
             className="btn bg-[#0166FF] hover:bg-blue-700 border-none w-full text-white rounded-full text-base font-medium mt-6"
           >
-            Confirm & Next
+            Үргэлжлүүлэх
           </button>
         </form>
       </div>
